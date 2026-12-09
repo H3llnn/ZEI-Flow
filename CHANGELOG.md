@@ -18,3 +18,8 @@
 - Setup meminta password baru dan menyimpan hash; plaintext lama memerlukan setup ulang.
 - Session secret acak tanpa fallback tetap; login menolak konfigurasi tidak valid.
 - Perbaikan penghitung percobaan login dan validasi JSON login.
+
+## Perlindungan file installer
+
+- Windows menolak folder tujuan non-Git yang sudah ada, tanpa menghapus isinya.
+- Windows dan shell memperbarui repository dengan `git pull --ff-only`.

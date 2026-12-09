@@ -106,7 +106,7 @@ if exist "%INSTALL_DIR%\.git" (
     echo  [#] Updating existing installation...
 
     pushd "%INSTALL_DIR%"
-    git pull
+    git pull --ff-only
     if errorlevel 1 (
         popd
         echo  [X] Failed to update repository.
@@ -118,7 +118,10 @@ if exist "%INSTALL_DIR%\.git" (
 ) else (
 
     if exist "%INSTALL_DIR%" (
-        rmdir /s /q "%INSTALL_DIR%"
+        echo  [X] Installation directory already exists and is not a Git repository.
+        echo  Existing files were not changed. Choose another installation directory.
+        pause
+        exit /b 1
     )
 
     echo.

@@ -179,7 +179,7 @@ if [ -d "$INSTALL_DIR" ]; then
     if [ -d "$INSTALL_DIR/.git" ]; then
         info "Updating existing installation"
         cd "$INSTALL_DIR"
-        git pull || fail "Update failed"
+        git pull --ff-only || fail "Update failed"
     else
         fail "Installation directory exists but is not a ZeiFlow repository"
     fi
