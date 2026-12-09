@@ -133,3 +133,5 @@ Desktop.ini
 /work/
 /outputs/
 /PROJECT_CONTEXT.md
+
+/config/*.tmp

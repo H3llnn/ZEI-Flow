@@ -17,6 +17,8 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 
 
 
+from dashboard.auth import load_auth, save_auth
+
 import asyncio
 import json
 import os
@@ -49,7 +51,6 @@ except ImportError:
 
 console = Console()
 SETUP_LOG = os.path.join(state.DATA_DIR, "setup.log")
-DEFAULT_PASSWORD = "zeiflow_default_password_change_me"
 REQUIRED_VERSION_SUFFIX = "+g20ae80b3"
 
 class ZeiFlowSetupEngine:
@@ -181,18 +182,18 @@ class ZeiFlowSetupEngine:
             self._console_log("ok", "created config/proxies.json")
 
         auth_path = os.path.join(state.CONFIG_DIR, "auth.json")
-        if not os.path.exists(auth_path):
-            with open(auth_path, "w", encoding="utf-8") as f:
-                json.dump(
-                    {
-                        "username": "admin",
-                        "password": DEFAULT_PASSWORD,
-                        "secret_key": secrets.token_hex(32),
-                    },
-                    f,
-                    indent=4,
-                )
-            self._console_log("warn", "default dashboard password set – change it in config/auth.json")
+        if not load_auth(auth_path):
+            self._console_log("info", "create dashboard credentials (legacy plaintext credentials require replacement)")
+            username = Prompt.ask("Dashboard username", default="admin").strip()
+            while True:
+                password = Prompt.ask("New password (minimum 12 characters)", password=True)
+                confirmation = Prompt.ask("Confirm password", password=True)
+                if len(password) < 12 or password != confirmation or not username:
+                    self._console_log("warn", "username required; passwords must match and contain at least 12 characters")
+                    continue
+                save_auth(auth_path, username, password)
+                break
+            self._console_log("ok", "dashboard password hash and random session secret saved")
 
         settings_path = os.path.join(state.CONFIG_DIR, "settings.json")
         if not os.path.exists(settings_path):
@@ -412,7 +413,7 @@ class ZeiFlowSetupEngine:
         return True
 
     def environment_healthy(self):
-        return self.check_python() and self.verify_imports()
+        return bool(load_auth(os.path.join(state.CONFIG_DIR, "auth.json"))) and self.check_python() and self.verify_imports()
 
     def load_accounts(self):
         return proxy_manager.load_accounts()

@@ -46,3 +46,13 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 Entry point lokal kini `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Rename ini hanya diperiksa secara statis; runtime belum diverifikasi. Aset gambar historis yang tidak dipakai telah dipindahkan ke cadangan lokal dan tidak ikut repository.
 
 Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-dev`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
+
+## Autentikasi dashboard lokal
+
+Dashboard terikat pada `127.0.0.1:8000`. Setup pertama meminta username, password minimal 12 karakter, dan konfirmasi password. Password disimpan sebagai PBKDF2-SHA256 (600.000 iterasi) dengan salt acak; session secret 32 byte dibuat secara acak dan disimpan lokal bersama konfigurasi auth.
+
+Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup untuk membuat kredensial baru; konfigurasi valid tidak ditimpa saat setup ulang. File `auth.example.json` yang kosong bukan kredensial siap pakai. Jangan membagikan `config/auth.json`.
+
+Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
+
+Tes autentikasi: `python -m unittest discover -s tests -v` (memerlukan Flask dan Werkzeug; tidak menjalankan bot).

@@ -20,6 +20,7 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 from functools import wraps
+from dashboard.auth import load_auth, verify_password
 import threading
 import time
 import json
@@ -59,27 +60,14 @@ BLOCK_DURATION = 300
 MAX_ATTEMPTS = 5
 
 def load_auth_config():
-    if os.path.exists(AUTH_FILE):
-        try:
-            with open(AUTH_FILE, 'r') as f:
-                cfg = json.load(f)
-                
-            if cfg.get('secret_key', '').startswith("generate_a_random_long_secret_key_here_please"):
-                new_secret = secrets.token_hex(32)
-                cfg['secret_key'] = new_secret
-                with open(AUTH_FILE, 'w') as f:
-                    json.dump(cfg, f, indent=4)
-                
-            return cfg
-        except:
-            pass
-    return None
+    return load_auth(AUTH_FILE)
+
 
 auth_cfg = load_auth_config()
-if auth_cfg:
-    app.secret_key = auth_cfg.get('secret_key', 'zeiflow_fallback_secret')
-else:
-    app.secret_key = 'temporary_secret_key'
+# Missing/invalid configuration cannot authenticate; use a fresh process secret.
+app.secret_key = auth_cfg["secret_key"] if auth_cfg else secrets.token_hex(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+
 
 def login_required(f):
     @wraps(f)
@@ -95,7 +83,7 @@ def check_rate_limit(ip):
         attempts, block_time = LOGIN_ATTEMPTS[ip]
         if block_time > now:
             return False, int(block_time - now)
-        if now - block_time > BLOCK_DURATION: 
+        if block_time and now >= block_time:
              LOGIN_ATTEMPTS[ip] = [0, 0]
     return True, 0
 
@@ -133,13 +121,16 @@ def login():
         if not allowed:
              return jsonify({'success': False, 'error': f'Too many failed attempts. Try again in {wait_time}s'})
 
-        data = request.json
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"success": False, "error": "JSON object required"}), 400
         cfg = load_auth_config()
         
         if not cfg:
-             return jsonify({'success': False, 'error': 'Auth config missing'})
+             return jsonify({'success': False, 'error': 'Run setup to configure dashboard authentication'}), 503
              
-        if data.get('username') == cfg.get('username') and data.get('password') == cfg.get('password'):
+        if data.get('username') == cfg.get('username') and verify_password(data.get('password'), cfg['password_hash']):
+            session.clear()
             session['logged_in'] = True
             session.permanent = True
             if ip in LOGIN_ATTEMPTS: del LOGIN_ATTEMPTS[ip]

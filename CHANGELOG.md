@@ -11,3 +11,10 @@
 - Overview berlabel Demo, grafik SVG, profil dan log contoh.
 - Navigasi preview desktop/mobile dan gaya sidebar diperbarui.
 - Konfigurasi lokal dan file kerja dikecualikan dari Git; ditambahkan contoh konfigurasi tanpa kredensial.
+
+## Autentikasi lokal
+
+- Binding dashboard khusus loopback.
+- Setup meminta password baru dan menyimpan hash; plaintext lama memerlukan setup ulang.
+- Session secret acak tanpa fallback tetap; login menolak konfigurasi tidak valid.
+- Perbaikan penghitung percobaan login dan validasi JSON login.

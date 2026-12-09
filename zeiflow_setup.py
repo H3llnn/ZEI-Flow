@@ -332,20 +332,6 @@ async def setup_menu():
             if not accounts:
                 if Confirm.ask("no accounts. add one now?", default=True):
                     await account_manager(add_only=True)
-            auth_path = os.path.join(state.CONFIG_DIR, "auth.json")
-            try:
-                with open(auth_path, "r", encoding="utf-8") as f:
-                    auth = json.load(f)
-                if auth.get("password") == "zeiflow_default_password_change_me":
-                    if Confirm.ask("change default dashboard password?", default=False):
-                        new_pass = Prompt.ask("new password", password=True)
-                        if new_pass:
-                            auth["password"] = new_pass
-                            with open(auth_path, "w", encoding="utf-8") as f:
-                                json.dump(auth, f, indent=4)
-                            console.print("[green]password updated.[/green]")
-            except Exception:
-                pass
             proxies = engine.load_proxies()
             if not proxies:
                 if Confirm.ask("import proxies now? (optional)", default=False):
