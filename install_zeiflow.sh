@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 APP_NAME="ZeiFlow"
-REPO_URL="https://github.com/H3llnn/zeiflow.git"
+REPO_URL="https://github.com/H3llnn/ZEI-Flow.git"
 
 RED="\033[1;31m"
 GREEN="\033[1;32m"

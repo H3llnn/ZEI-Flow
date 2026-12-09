@@ -5,7 +5,7 @@ cd /d "%~dp0"
 chcp 65001 >nul
 
 set "INSTALL_DIR=D:\REPO GITHUB ZEI\zeiflow"
-set "REPO_URL=https://github.com/H3llnn/zeiflow.git"
+set "REPO_URL=https://github.com/H3llnn/ZEI-Flow.git"
 set "PYTHON_VER=3.10.11"
 set "PYTHON_URL=https://www.python.org/ftp/python/%PYTHON_VER%/python-%PYTHON_VER%-amd64.exe"
 

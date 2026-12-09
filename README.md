@@ -16,7 +16,7 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 
 - Overview dan navigasi demo telah diperiksa melalui MCP pada desktop dan mobile 390 px.
 - Data statistik masih contoh; backend dan runtime aplikasi belum diuji.
-- Tujuan repository yang direncanakan: `https://github.com/H3llnn/zeiflow`. Belum dipublikasikan; keberadaan repository belum diverifikasi.
+- Tujuan repository yang direncanakan: `https://github.com/H3llnn/ZEI-Flow`. Repository Private sudah dibuat dan source sudah di-push; runtime bot dan installer belum diuji.
 - Tidak menjalankan installer, koneksi akun, atau layanan captcha selama perubahan ini.
 - Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi.
 - Jangan commit token, API key, data akun pribadi, atau log sensitif.
@@ -33,13 +33,13 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Sebelum rilis
 
-- Siapkan repository `H3llnn/zeiflow`; installer kini menunjuk repository ini, tetapi repository dan instalasinya belum diverifikasi.
+- Siapkan repository `H3llnn/ZEI-Flow`; installer menunjuk repository ini; pelaksanaan instalasi belum diuji.
 - Tinjau konfigurasi lokal dan buat kredensial auth baru sebelum menjalankan aplikasi.
 - Lengkapi pengujian runtime; jangan menganggap hasil preview demo sebagai bukti backend berjalan.
 
 ## Status installer
 
-`install_zeiflow.bat` dan `install_zeiflow.sh` kini menunjuk `H3llnn/zeiflow`. Keduanya belum diuji dan belum menjadi prosedur rilis yang terverifikasi. Dokumentasi instalasi upstream disimpan untuk riwayat, bukan sebagai prosedur rilis ZeiFlow yang sudah diverifikasi.
+`install_zeiflow.bat` dan `install_zeiflow.sh` kini menunjuk `H3llnn/ZEI-Flow`. Keduanya belum diuji dan belum menjadi prosedur rilis yang terverifikasi. Dokumentasi instalasi upstream disimpan untuk riwayat, bukan sebagai prosedur rilis ZeiFlow yang sudah diverifikasi.
 
 ## Nama entry point
 
