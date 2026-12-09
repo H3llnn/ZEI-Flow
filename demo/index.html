@@ -13,7 +13,7 @@
 <body>
 <header class="demo-topbar"><button id="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="demo-sidebar">☰</button><a class="demo-logo" href="#overview"><img src="../dashboard/static/assets/zeiflow/zeiflow-icon-192.png" alt="">ZeiFlow</a><span class="demo-label">Demo · data contoh</span></header>
 <div class="demo-overlay" hidden></div>
-<aside id="demo-sidebar" class="demo-sidebar"><div class="demo-brand">ZeiFlow <small>by Zeisss</small></div><nav aria-label="Halaman demo"><a href="#overview" aria-current="page">⌂ <span>Overview</span></a><a href="#profiles">◉ <span>Profiles</span></a></nav><p class="demo-note">Frontend lokal.<br>Tanpa koneksi akun atau backend.</p><small>v0.1.0-dev</small></aside>
+<aside id="demo-sidebar" class="demo-sidebar"><div class="demo-brand">ZeiFlow <small>by Zeisss</small></div><nav aria-label="Halaman demo"><a href="#overview" aria-current="page">⌂ <span>Overview</span></a><a href="#profiles">◉ <span>Profiles</span></a><a href="#settings">⚙ <span>Settings</span></a></nav><p class="demo-note">Frontend lokal.<br>Tanpa koneksi akun atau backend.</p><small>v0.1.0-dev</small></aside>
 <main class="demo-main" id="main-content">
             <section id="overview" class="view active-view zf-overview" aria-labelledby="overview-title">
                 <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview <span class="zf-demo">Demo</span></h1><p>Aktivitas dan progres dalam satu tampilan.</p></div><span class="zf-demo-note">Data contoh · tidak terhubung ke akun</span></header>
@@ -43,6 +43,16 @@
 <p id="profile-count" class="demo-result" role="status" aria-live="polite"></p>
 <div id="profile-grid" class="demo-profile-grid"></div>
 <div id="profile-empty" class="zf-card" hidden><h2>Tidak ada profil yang cocok</h2><p>Coba nama lain atau pilih semua status.</p><button id="reset-filters" type="button">Reset filter</button></div>
+</section>
+<section id="settings" class="demo-page" hidden aria-labelledby="settings-title">
+<header class="zf-heading"><div><p class="zf-eyebrow">MAKE IT YOURS</p><h1 id="settings-title">Settings <span class="zf-demo">Local</span></h1><p>Preferensi tampilan demo pada browser ini.</p></div></header>
+<form id="appearance-form" class="zf-card demo-settings">
+<h2>Tampilan</h2><p>Warna gelap–lavender tetap mengikuti identitas ZeiFlow.</p>
+<label for="text-size">Ukuran teks<select id="text-size" name="textSize"><option value="standard">Standar</option><option value="large">Besar</option></select><small>Teks besar memudahkan pembacaan konten dashboard.</small></label>
+<label for="card-density">Kepadatan kartu<select id="card-density" name="density"><option value="comfortable">Lega</option><option value="compact">Ringkas</option></select><small>Atur jarak dan padding kartu.</small></label>
+<div class="demo-settings-actions"><button type="submit">Simpan tampilan</button><button id="reset-appearance" type="button">Reset ke default</button></div>
+<p id="settings-feedback" role="status" aria-live="polite">Preferensi hanya disimpan di browser, bukan konfigurasi akun.</p>
+</form>
 </section>
 </main>
 </body></html>
