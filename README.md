@@ -56,3 +56,7 @@ Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup 
 Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
 
 Tes autentikasi: `python -m unittest discover -s tests -v` (memerlukan Flask dan Werkzeug; tidak menjalankan bot).
+
+## Pemeriksaan otomatis
+
+Workflow `Dashboard auth` menjalankan tes autentikasi pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot. Hasil Actions tersedia pada tab Actions repository.
