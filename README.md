@@ -1,0 +1,48 @@
+# ZeiFlow
+
+![ZeiFlow by Zeisss](dashboard/static/assets/zeiflow/zeiflow-github-banner-v1.png)
+
+Identitas visual dan perubahan fork oleh **Zeisss**.
+
+ZeiFlow pada tahap ini merupakan fork dari NeuraSelf-UwU oleh Routo, bukan penulisan ulang independen. Rebranding awal mengganti judul dashboard, logo, favicon, warna utama, dan banner terminal. Overview demo dan navigasi visual telah ditambahkan; perilaku backend upstream belum diubah.
+
+## Asal source dan lisensi
+
+Source awal: ZIP `neura-self-main.zip` yang diberikan pengguna; upstream yang tercantum pada source: https://github.com/routo-loop/neura-self.
+
+File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstream menyatakan GPL versi 3 atau versi berikutnya. Dokumentasi asli tersedia di [UPSTREAM_README.md](UPSTREAM_README.md).
+
+## Status
+
+- Overview dan navigasi demo telah diperiksa melalui MCP pada desktop dan mobile 390 px.
+- Data statistik masih contoh; backend dan runtime aplikasi belum diuji.
+- Tujuan repository yang direncanakan: `https://github.com/H3llnn/zeiflow`. Belum dipublikasikan; keberadaan repository belum diverifikasi.
+- Tidak menjalankan installer, koneksi akun, atau layanan captcha selama perubahan ini.
+- Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi.
+- Jangan commit token, API key, data akun pribadi, atau log sensitif.
+
+## Palet
+
+Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks sekunder `#B4AEBE`, aksen `#C995FF`, gradasi `#D0A1FF` ke `#A56BEF`.
+
+## Konfigurasi lokal
+
+File `config/accounts.json`, `proxies.json`, `auth.json`, dan `settings.json` merupakan konfigurasi lokal dan dikecualikan dari Git. Konfigurasi referensi lain tetap disertakan. Contoh tanpa kredensial tersedia sebagai `*.example.json`. Jangan menggunakan file contoh auth sebagai konfigurasi login siap pakai: username, password, dan secret masih kosong.
+
+Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan log tidak termasuk source yang dipublikasikan. Preview lokal masih berada di `work/branding-preview/`.
+
+## Sebelum rilis
+
+- Siapkan repository `H3llnn/zeiflow`; installer kini menunjuk repository ini, tetapi repository dan instalasinya belum diverifikasi.
+- Tinjau konfigurasi lokal dan buat kredensial auth baru sebelum menjalankan aplikasi.
+- Lengkapi pengujian runtime; jangan menganggap hasil preview demo sebagai bukti backend berjalan.
+
+## Status installer
+
+`install_zeiflow.bat` dan `install_zeiflow.sh` kini menunjuk `H3llnn/zeiflow`. Keduanya belum diuji dan belum menjadi prosedur rilis yang terverifikasi. Dokumentasi instalasi upstream disimpan untuk riwayat, bukan sebagai prosedur rilis ZeiFlow yang sudah diverifikasi.
+
+## Nama entry point
+
+Entry point lokal kini `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Rename ini hanya diperiksa secara statis; runtime belum diverifikasi. Aset gambar historis yang tidak dipakai telah dipindahkan ke cadangan lokal dan tidak ikut repository.
+
+Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-dev`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
