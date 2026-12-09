@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- ZeiFlow demo by Zeisss. Overview adapted from the GPL upstream layout; see LICENSE and UPSTREAM_README.md. -->
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'">
+<title>ZeiFlow — Demo</title>
+<link rel="icon" href="../dashboard/static/assets/zeiflow/favicon.ico">
+<link rel="stylesheet" href="../dashboard/static/css/zeiflow-brand.css">
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="demo-topbar"><button id="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="demo-sidebar">☰</button><a class="demo-logo" href="#overview"><img src="../dashboard/static/assets/zeiflow/zeiflow-icon-192.png" alt="">ZeiFlow</a><span class="demo-label">Demo · data contoh</span></header>
+<div class="demo-overlay" hidden></div>
+<aside id="demo-sidebar" class="demo-sidebar"><div class="demo-brand">ZeiFlow <small>by Zeisss</small></div><nav aria-label="Halaman demo"><a href="#overview" aria-current="page">⌂ <span>Overview</span></a><a href="#profiles">◉ <span>Profiles</span></a></nav><p class="demo-note">Frontend lokal.<br>Tanpa koneksi akun atau backend.</p><small>v0.1.0-dev</small></aside>
+<main class="demo-main" id="main-content">
+            <section id="overview" class="view active-view zf-overview" aria-labelledby="overview-title">
+                <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview <span class="zf-demo">Demo</span></h1><p>Aktivitas dan progres dalam satu tampilan.</p></div><span class="zf-demo-note">Data contoh · tidak terhubung ke akun</span></header>
+                <div class="zf-metrics">
+                    <article class="zf-card"><span>Sessions</span><strong>12</strong><small>Contoh sesi hari ini</small></article>
+                    <article class="zf-card"><span>Events</span><strong>1,248</strong><small>Contoh aktivitas tercatat</small></article>
+                    <article class="zf-card"><span>Uptime</span><strong>02:34:18</strong><small>Durasi contoh sesi</small></article>
+                    <article class="zf-card"><span>Profiles</span><strong>3</strong><small>1 ready · 1 paused · 1 offline</small></article>
+                </div>
+                <div class="zf-panels">
+                    <article class="zf-card zf-chart"><div class="zf-panel-heading"><h2>Activity</h2><span>Data contoh · 10:00–13:00</span></div>
+                        <svg viewBox="0 0 640 280" role="img" aria-label="Grafik data contoh: aktivitas meningkat dari 300 ke 1.248 antara pukul 10.00 dan 13.00">
+                            <defs><linearGradient id="zf-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c995ff" stop-opacity=".3"/><stop offset="1" stop-color="#c995ff" stop-opacity="0"/></linearGradient></defs>
+                            <g stroke="#352a43" stroke-width="1"><path d="M45 25H620M45 85H620M45 145H620M45 205H620M45 245H620"/><path d="M45 25V245M185 25V245M330 25V245M475 25V245M620 25V245"/></g>
+                            <path d="M45 205C90 210 95 180 135 185S185 130 230 155S285 100 330 120S390 65 430 90S485 45 525 60S580 45 620 32V245H45Z" fill="url(#zf-area)"/>
+                            <path d="M45 205C90 210 95 180 135 185S185 130 230 155S285 100 330 120S390 65 430 90S485 45 525 60S580 45 620 32" fill="none" stroke="#c995ff" stroke-width="3"/>
+                            <g fill="#b4aebe" font-size="12" font-family="system-ui"><text x="0" y="30">1.3k</text><text x="10" y="150">650</text><text x="25" y="248">0</text><text x="45" y="272">10:00</text><text x="310" y="272">11:30</text><text x="585" y="272">13:00</text></g>
+                        </svg>
+                    </article>
+                    <div class="zf-side-panels"><article class="zf-card"><h2>Profiles</h2><ul class="zf-list"><li><span>Alpha</span><span class="zf-status zf-ready">● Ready</span></li><li><span>Beta</span><span class="zf-status zf-paused">● Paused</span></li><li><span>Gamma</span><span class="zf-status zf-offline">● Offline</span></li></ul></article>
+                    <article class="zf-card"><h2>Activity log</h2><ul class="zf-list zf-log"><li><span>Session started <small>Alpha</small></span><time>12:57</time></li><li><span>Profile paused <small>Beta</small></span><time>12:41</time></li><li><span>Profile went offline <small>Gamma</small></span><time>12:19</time></li></ul></article></div>
+                </div>
+            </section>
+<section id="profiles" class="demo-page" hidden aria-labelledby="profiles-title">
+<header class="zf-heading"><div><p class="zf-eyebrow">YOUR DEMO WORKSPACE</p><h1 id="profiles-title" tabindex="-1">Profiles <span class="zf-demo">Demo</span></h1><p>Tinjau status dan progres tiga profil contoh.</p></div></header>
+<div class="demo-toolbar"><label for="profile-search">Cari profil<input id="profile-search" type="search" placeholder="Nama atau channel contoh…" autocomplete="off"></label><label for="profile-status">Status<select id="profile-status"><option value="all">Semua status</option><option value="Ready">Ready</option><option value="Paused">Paused</option><option value="Offline">Offline</option></select></label></div>
+<p id="profile-count" class="demo-result" role="status" aria-live="polite"></p>
+<div id="profile-grid" class="demo-profile-grid"></div>
+<div id="profile-empty" class="zf-card" hidden><h2>Tidak ada profil yang cocok</h2><p>Coba nama lain atau pilih semua status.</p><button id="reset-filters" type="button">Reset filter</button></div>
+</section>
+</main>
+</body></html>

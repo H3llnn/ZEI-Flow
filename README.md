@@ -60,3 +60,7 @@ Tes autentikasi: `python -m unittest discover -s tests -v` (memerlukan Flask dan
 ## Pemeriksaan otomatis
 
 Workflow `Dashboard auth` menjalankan tes autentikasi pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot. Hasil Actions tersedia pada tab Actions repository.
+
+## Demo frontend tanpa backend
+
+Buka `demo/index.html` langsung di browser setelah clone. Demo memuat Overview dan Profiles dengan pencarian nama/channel, filter status, detail profil, serta tampilan mobile. Seluruh profil dan statistik adalah data contoh; demo tidak menggunakan token, menyimpan kredensial, atau menghubungi backend.
