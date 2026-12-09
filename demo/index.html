@@ -13,7 +13,7 @@
 <body>
 <header class="demo-topbar"><button id="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="demo-sidebar">☰</button><a class="demo-logo" href="#overview"><img src="../dashboard/static/assets/zeiflow/zeiflow-icon-192.png" alt="">ZeiFlow</a><span class="demo-label">Demo · data contoh</span></header>
 <div class="demo-overlay" hidden></div>
-<aside id="demo-sidebar" class="demo-sidebar"><div class="demo-brand">ZeiFlow <small>by Zeisss</small></div><nav aria-label="Halaman demo"><a href="#overview" aria-current="page">⌂ <span>Overview</span></a><a href="#profiles">◉ <span>Profiles</span></a><a href="#settings">⚙ <span>Settings</span></a></nav><p class="demo-note">Frontend lokal.<br>Tanpa koneksi akun atau backend.</p><small>v0.1.0-dev</small></aside>
+<aside id="demo-sidebar" class="demo-sidebar"><div class="demo-brand">ZeiFlow <small>by Zeisss</small></div><nav aria-label="Halaman demo"><a href="#overview" aria-current="page">⌂ <span>Overview</span></a><a href="#profiles">◉ <span>Profiles</span></a><a href="#history">◷ <span>History &amp; Log</span></a><a href="#settings">⚙ <span>Settings</span></a></nav><p class="demo-note">Frontend lokal.<br>Tanpa koneksi akun atau backend.</p><small>v0.1.0-dev</small></aside>
 <main class="demo-main" id="main-content">
             <section id="overview" class="view active-view zf-overview" aria-labelledby="overview-title">
                 <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview <span class="zf-demo">Demo</span></h1><p>Aktivitas dan progres dalam satu tampilan.</p></div><span class="zf-demo-note">Data contoh · tidak terhubung ke akun</span></header>
@@ -53,6 +53,13 @@
 <div class="demo-settings-actions"><button type="submit">Simpan tampilan</button><button id="reset-appearance" type="button">Reset ke default</button></div>
 <p id="settings-feedback" role="status" aria-live="polite">Preferensi hanya disimpan di browser, bukan konfigurasi akun.</p>
 </form>
+</section>
+<section id="history" class="demo-page" hidden aria-labelledby="history-title">
+<header class="zf-heading"><div><p class="zf-eyebrow">WORKSPACE TIMELINE</p><h1 id="history-title">History &amp; Activity Log <span class="zf-demo">Demo</span></h1><p>Cuplikan enam aktivitas contoh · 9 Desember 2026. Bukan seluruh 1.248 event di Overview.</p></div></header>
+<div class="demo-toolbar demo-history-filters"><label for="history-search">Cari aktivitas<input id="history-search" type="search" placeholder="Pesan aktivitas atau profil…"></label><label for="history-profile">Profil<select id="history-profile"><option value="all">Semua profil</option><option>Alpha</option><option>Beta</option><option>Gamma</option></select></label><label for="history-type">Jenis<select id="history-type"><option value="all">Semua jenis</option><option value="session">Session</option><option value="status">Status</option></select></label></div>
+<div class="demo-history-summary"><p id="history-count" role="status" aria-live="polite"></p><button id="reset-history" type="button">Reset filter</button></div>
+<ol id="history-list" class="demo-timeline" aria-label="Aktivitas terbaru lebih dahulu"></ol>
+<div id="history-empty" class="zf-card" hidden><h2>Tidak ada aktivitas yang cocok</h2><p>Ubah pencarian atau reset filter untuk melihat semua contoh.</p></div>
 </section>
 </main>
 </body></html>

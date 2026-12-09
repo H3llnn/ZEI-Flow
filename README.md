@@ -64,3 +64,5 @@ Workflow `Dashboard auth` menjalankan tes autentikasi pada Python 3.10 dan 3.13 
 ## Demo frontend tanpa backend
 
 Buka `demo/index.html` langsung di browser setelah clone. Demo memuat Overview, Profiles dengan pencarian/filter, serta Settings tampilan lokal (ukuran teks dan kepadatan kartu). Preferensi tampilan disimpan di localStorage browser dan bisa di-reset; jika penyimpanan diblokir, perubahan hanya berlaku selama sesi. Seluruh profil dan statistik adalah data contoh; demo tidak menggunakan token, menyimpan kredensial, atau menghubungi backend.
+
+Demo juga menyediakan History & Activity Log: cuplikan enam event sintetis bertanggal 9 Desember 2026, pencarian pesan, filter profil/jenis, dan reset filter. Ini bukan riwayat akun nyata atau seluruh event statistik Overview.
