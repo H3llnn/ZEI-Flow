@@ -135,3 +135,6 @@ Desktop.ini
 /PROJECT_CONTEXT.md
 
 /config/*.tmp
+
+# Private per-account settings
+/config/settings_*.json
