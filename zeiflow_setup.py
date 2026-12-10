@@ -396,6 +396,9 @@ def main():
         if not engine.run_full_setup(force_bootstrap=True):
             console.print("[red]Setup failed. Check data/setup.log before retrying.[/red]")
             sys.exit(1)
+    elif not engine.ensure_config_files():
+        console.print("[red]Configuration check failed. Existing files were preserved.[/red]")
+        sys.exit(1)
 
     if args.quick:
         sys.exit(0 if asyncio.run(quick_start()) else 1)

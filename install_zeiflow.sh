@@ -199,10 +199,12 @@ if [ ! -f "zeiflow_setup.py" ]; then
     fail "zeiflow_setup.py not found"
 fi
 
-info "Starting setup (--quick)"
-"$PY_CMD" zeiflow_setup.py --quick || fail "Setup failed"
+info "Starting setup (--setup-only)"
+"$PY_CMD" zeiflow_setup.py --setup-only || fail "Setup failed"
+"$PY_CMD" zeiflow_launcher.py --install || fail "Launcher installation failed"
 
 echo
 ok "ZeiFlow installed successfully"
 echo -e "${CYAN}Location:${RESET} $INSTALL_DIR"
-echo -e "${CYAN}Run manually:${RESET} cd \"$INSTALL_DIR\" && $PY_CMD zeiflow_setup.py"
+echo -e "${CYAN}Run:${RESET} zeiflow"
+"$PY_CMD" zeiflow_launcher.py || fail "Dashboard launch failed"

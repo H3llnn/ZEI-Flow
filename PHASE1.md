@@ -1,0 +1,128 @@
+# Tahap pertama: launcher dan workspace Tabler
+
+11 Desember 2026. Implementasi lokal dengan transport akun sintetis untuk
+pengujian. Dashboard menggunakan Tabler 1.8.2 lokal dengan branding ZeiFlow;
+tidak memerlukan CDN atau npm pada runtime.
+
+## Yang tersedia
+
+- Satu launcher membuka dashboard tanpa otomatis menjalankan akun.
+  Pemanggilan ulang menggunakan instance yang sama; port milik proses lain
+  tidak diambil alih. Launcher bekerja dari direktori pemanggilan mana pun.
+- Beranda seluruh akun tersimpan, termasuk akun belum terhubung/nonaktif.
+  Filter, pencarian, pemilihan akun dan kontrol massal tidak bergantung pada
+  filter tampilan. Status berasal dari lifecycle backend, bukan data demo.
+- Mulai memeriksa konfigurasi dan akses channel sebelum mengaktifkan
+  aktivitas. Jeda mempertahankan koneksi; Lanjutkan memakai koneksi itu;
+  Berhenti menutup koneksi dan tugas akun tetapi dashboard tetap hidup.
+- Tambah/edit akun, link channel atau ID, proxy opsional dan token password
+  input. Token lama tidak dikembalikan oleh API workspace. Kolom edit kosong
+  mempertahankan token. Akun baru tetap berhenti setelah disimpan.
+- Detail fitur per akun: sakelar dasar dan editor JSON lanjutan. Simpan
+  eksplisit, penanda perubahan, dialog Simpan/Buang/Tetap. Penyimpanan saat
+  akun terhubung ditolak; setelah disimpan, Mulai menerapkan perubahan.
+- Ringkasan akun/channel/fitur sebelum mulai, dengan penanda penggunaan
+  cash/inventori. Default akun baru menonaktifkan fitur penggunaan inventori,
+  pembelian, gambling dan fitur tambahan; Hunt/Battle/Daily tetap dasar.
+  Default akun lama tidak diubah.
+- Mulai Semua melewati akun nonaktif dan perlu perhatian. Jeda keamanan
+  tidak dilepas dengan Mulai Semua atau edit konfigurasi. Setelah melakukan
+  penanganan manual di Discord, pengguna dapat mengonfirmasinya di Detail;
+  konfirmasi hanya membuat akun dijeda/berhenti, tidak menjalankan akun dan
+  tidak menyelesaikan captcha.
+- Navigasi bawah HP, sidebar laptop, label lokasi mesin dan kondisi
+  hubungan browser putus. Menutup browser/logout tidak menutup mesin.
+- Preferensi tampilan lama menggunakan key localStorage yang sama;
+  kontrol teks/kepadatan tersedia di Pengaturan.
+- Riwayat sesi sederhana dari SQLite serta tautan ke grafik/History legacy.
+  Halaman legacy tetap di `/legacy` agar fasilitas lama tidak dihapus.
+
+## Pelestarian dan rollback
+
+- Membaca daftar akun/settings atau membuka launcher tidak memigrasikan
+  maupun menulis ulang `accounts.json`, `settings.json`, auth atau proxy.
+- ID akun legacy diturunkan secara stabil dalam memori; `workspace_id`
+  baru ditambahkan pada baris tersebut hanya saat pengguna menyimpan edit.
+  Metadata root dan kolom akun yang tidak dikenal tetap dipertahankan.
+- Konfigurasi `settings_<Discord UID>.json` tetap dibaca. Pengaturan global
+  menjadi fallback; perubahan workspace disimpan per akun, tidak disebarkan
+  ke semua akun. Mengganti token mempertahankan pengaturan akun sebelumnya.
+- Setiap penulisan konfigurasi yang mengganti file membuat backup byte asli
+  di `backups/config-writes`, lalu mengganti file secara atomik. Kegagalan
+  backup/validasi menghentikan penulisan. File JSON rusak tidak dibuat ulang.
+- Bila rollback diperlukan, hentikan semua akun dan launcher. Pulihkan file
+  yang bersangkutan dari backup sebelum mencoba versi sebelumnya. Jangan
+  menghapus seluruh folder config dan jangan membagikan backup kredensial.
+- Kontrol API memerlukan login dan token CSRF sesi. Konfigurasi memakai
+  revision check untuk menolak penimpaan dari editor yang kedaluwarsa.
+
+## Update instalasi Termux yang sudah ada
+
+Hentikan proses lama dengan Ctrl+C. Jalankan **satu baris per langkah**;
+berhenti jika muncul error. Jangan menjalankan `git reset --hard`.
+
+```bash
+cd ~/ZEI-Flow
+git pull --ff-only
+python zeiflow_launcher.py --install
+zeiflow
+```
+
+Launcher tidak memasang ulang dependency atau meminta token baru. Jika
+login belum dibuat, jalankan setup-only terlebih dahulu seperti panduan
+instalasi. Semua akun menunggu tombol Mulai pada dashboard. Jangan
+menjalankan `python -m flask` bersamaan pada port yang sama.
+
+Untuk hari berikutnya cukup:
+
+```bash
+zeiflow
+```
+
+Untuk instalasi baru, shell installer sekarang memakai setup-only lalu
+memasang launcher. `--quick` lama tetap tersedia sebagai jalur CLI legacy;
+bukan jalur workspace yang dianjurkan. Menjalankan `python zeiflow.py`
+langsung diarahkan ke launcher baru.
+
+## Windows
+
+Gunakan environment aplikasi yang sudah disiapkan sesuai WINDOWS_SETUP.md.
+Buka `zeiflow.cmd` di folder proyek, atau jalankan:
+
+```powershell
+python zeiflow_launcher.py
+```
+
+`zeiflow.cmd` mengutamakan `.venv\Scripts\python.exe` bila tersedia. Jika
+environment memiliki nama lain, aktifkan environment itu dahulu.
+Shortcut Desktop dan layanan Windows belum ditambahkan pada tahap ini.
+
+## Bukti pengujian dan batasnya
+
+- Full unittest lokal: 88 tes pada Python 3.10/3.13, tanpa akun Discord nyata.
+  Mencakup pelestarian file/kolom/token, konfigurasi per akun, backup,
+  revision conflict, CSRF, lifecycle, pencegahan start ganda, security hold,
+  penutupan tugas dan kepemilikan lock/command launcher.
+- Browser dengan server Flask asli di checkout terisolasi, login sintetis
+  dan FakeBot: start/pause/resume/stop, ringkasan, simpan fitur, tambah akun,
+  dirty dialog, data tetap ada setelah restart, dan fallback koneksi putus.
+- Tabler lokal termuat, tidak ada resource eksternal pada workspace.
+  Desktop 1440 px serta emulasi HP 390/320 px tanpa overflow horizontal.
+  Preferensi teks besar/kartu ringkas tetap tersimpan sesudah reload.
+- Launcher nyata di checkout sementara: health/login/snapshot bekerja,
+  seluruh akun tetap berhenti dan pemanggilan kedua memakai server sama.
+- Konstruksi/close adapter ZeiFlowBot asli diuji dengan config sintetis dan
+  pemblokiran koneksi eksternal; mulai dalam keadaan paused. Ini bukan
+  pengujian login/koneksi Discord sesungguhnya.
+
+**Masih perlu uji perangkat:** launcher shell dan lifecycle versi baru pada
+Termux Android nyata, koneksi akun Discord, penutupan/restart proses pada
+perangkat, serta ketahanan layar terkunci. Uji browser HP di atas adalah
+emulasi, bukan hasil perangkat Android.
+
+## Tetap tahap berikutnya
+
+Akses laptop ke mesin HP lewat Wi-Fi, backup/pemulihan/update GUI penuh,
+login multi-perangkat, pemasangan shortcut terpandu, laporan masalah dan
+penyempurnaan halaman non-Beranda belum termasuk implementasi ini.
+Teks backlog pada tab terkait tidak menyatakan fitur tersebut sudah aktif.

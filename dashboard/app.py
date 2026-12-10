@@ -66,6 +66,10 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+from dashboard.workspace import register_workspace
+register_workspace(app, login_required)
+
+
 def check_rate_limit(ip):
     now = time.time()
     if ip in LOGIN_ATTEMPTS:
@@ -99,7 +103,8 @@ def protect_large_ints(obj):
 @app.route('/')
 @login_required
 def home():
-    return render_template('index.html')
+    legacy_running = state.bot_instances and app.config.get('ACCOUNT_RUNTIME') is None
+    return render_template('index.html' if legacy_running else 'workspace.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():

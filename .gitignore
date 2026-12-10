@@ -143,3 +143,7 @@ Desktop.ini
 
 # Local history backups
 /backups/
+
+# Local launcher ownership marker (OS lock, never versioned).
+/data/workspace.lock
+/data/stats.json

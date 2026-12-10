@@ -164,12 +164,20 @@ echo  [#] Launching setup...
 
 pushd "%INSTALL_DIR%"
 
-%PY_CMD% zeiflow_setup.py --quick
+%PY_CMD% zeiflow_setup.py --setup-only
 
 if errorlevel 1 (
     popd
     echo.
     echo  [X] Setup failed.
+    pause
+    exit /b 1
+)
+
+%PY_CMD% zeiflow_launcher.py
+if errorlevel 1 (
+    popd
+    echo  [X] Dashboard launch failed. Existing account files were preserved.
     pause
     exit /b 1
 )
@@ -183,7 +191,7 @@ echo  Installed to:
 echo  %INSTALL_DIR%
 echo.
 echo  Run:
-echo  %INSTALL_DIR%\zeiflow.py
+echo  %INSTALL_DIR%\zeiflow.cmd
 echo.
 
 pause

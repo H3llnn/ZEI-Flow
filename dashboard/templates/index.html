@@ -572,6 +572,15 @@
     <script src="/static/js/dashboard.js"></script>
     <script src="/static/js/history.js"></script>
     <script src="/static/js/init.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const target = location.hash.slice(1);
+            if (['history', 'appearance', 'security', 'proxies'].includes(target)) {
+                const link = document.querySelector('a[href="#' + target + '"]');
+                if (link && typeof nav === 'function') nav(target, link);
+            }
+        });
+    </script>
 </body>
 
 </html>

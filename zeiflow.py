@@ -18,6 +18,10 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 import sys
 import os
 
+if __name__ == '__main__':
+    from zeiflow_launcher import main as launch_workspace
+    raise SystemExit(launch_workspace())
+
 if sys.stdout.encoding != 'utf-8':
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -149,17 +153,3 @@ async def main():
         while True:
             await asyncio.sleep(60)
         break
-
-if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except (KeyboardInterrupt, SystemExit):
-        pass
-    finally:
-        try:
-            import utils.history_tracker as ht
-            ht.end_session()
-            state.save_account_stats()
-            console.print("\n[bold yellow][!] Systems shut down. History saved.[/bold yellow]")
-        except Exception:
-            pass

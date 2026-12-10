@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ZeiFlow · Beranda semua akun — Mockup</title>
+  <link rel="icon" href="../../dashboard/static/assets/zeiflow/zeiflow-icon-192.png">
+  <link rel="stylesheet" href="mockup.css">
+  <script src="mockup.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="#beranda"><img src="../../dashboard/static/assets/zeiflow/zeiflow-icon-192.png" alt=""><span>ZeiFlow<small>by Zeisss</small></span></a>
+    <span class="nav-caption">RUANG KERJA</span>
+    <nav>
+      <a href="#beranda" class="nav-item active" aria-current="page"><span class="icon home" aria-hidden="true"></span>Beranda</a>
+      <button class="nav-item" data-page="Riwayat"><span class="icon history" aria-hidden="true"></span>Riwayat</button>
+      <button class="nav-item" data-page="Backup & Update"><span class="icon backup" aria-hidden="true"></span>Backup & Update</button>
+      <button class="nav-item" data-page="Pengaturan"><span class="icon settings" aria-hidden="true"></span>Pengaturan</button>
+    </nav>
+    <div class="sidebar-foot"><span class="foot-mark">Z</span><div>Ruang pribadimu<small>Data tersimpan di perangkat</small></div></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <a class="mobile-brand" href="#beranda"><img src="../../dashboard/static/assets/zeiflow/zeiflow-icon-192.png" alt="">ZeiFlow</a>
+      <span class="breadcrumb">Ruang kerja <span>/</span> <strong>Beranda</strong></span>
+      <div class="host"><span class="icon terminal" aria-hidden="true"></span><span>Berjalan di <strong>HP</strong><small>Xiaomi · Termux</small></span></div>
+      <span class="connection" id="connection-label"><span class="dot"></span>Terhubung</span>
+    </header>
+
+    <main id="beranda">
+      <div class="preview-bar"><span><span class="preview-dot"></span>MOCKUP <span class="preview-copy">· Data contoh</span></span><label for="scene">Pratinjau <select id="scene"><option value="normal">Semua akun</option><option value="offline">Koneksi terputus</option><option value="empty">Belum ada akun</option><option value="laptop">Mesin di laptop</option></select></label><button id="reset" class="text-btn">Reset</button></div>
+      <div id="offline-banner" class="offline-banner" hidden role="status"><strong>Koneksi ke HP terputus</strong><p>Pembaruan terakhir 14.32. Status akun saat ini belum diketahui.</p><span>Mencoba tersambung kembali…</span></div>
+      <section class="page-heading"><div><p class="eyebrow">PUSAT KONTROL</p><h1>Beranda<span class="title-dot">.</span></h1><p>Pantau dan kelola semua akunmu.</p></div><button class="btn primary" id="add-account"><span class="icon plus" aria-hidden="true"></span>Tambah Akun</button></section>
+
+      <div id="summary" class="summary" role="group" aria-label="Filter status akun"></div>
+
+      <section class="account-section" aria-labelledby="account-heading">
+        <div class="section-heading"><div><h2 id="account-heading">Akunmu <span id="account-count"></span></h2><p id="scope-help">Kontrol semua akun yang memenuhi syarat.</p></div><span class="sort-note">Perlu perhatian tampil dahulu</span></div>
+        <div class="toolbar"><div class="bulk-controls"><button class="btn primary-soft" data-bulk="start"><span class="icon play" aria-hidden="true"></span><span id="start-label">Mulai Semua</span></button><button class="btn" data-bulk="pause"><span class="pause-symbol" aria-hidden="true">Ⅱ</span><span id="pause-label">Jeda Semua</span></button><button class="btn" data-bulk="stop"><span class="icon stop" aria-hidden="true"></span><span id="stop-label">Berhenti Semua</span></button></div><label class="search"><span class="search-symbol" aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Cari nama akun…" aria-label="Cari nama akun"></label></div>
+        <div class="selection-bar" id="selection-bar" hidden><span id="selection-count"></span><button class="text-btn" id="clear-selection">Batalkan pilihan</button></div>
+        <div id="cards" class="cards"></div>
+        <div id="empty-state" class="empty-state" hidden></div>
+      </section>
+      <footer class="page-footer"><span><span class="dot"></span><span id="footer-state">Pembaruan terakhir baru saja</span></span><span>Statistik pada kartu: sesi ini</span></footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama HP"><a href="#beranda" aria-current="page"><span class="icon home" aria-hidden="true"></span>Beranda</a><button data-page="Riwayat"><span class="icon history" aria-hidden="true"></span>Riwayat</button><button data-page="Backup & Update"><span class="icon backup" aria-hidden="true"></span>Backup & Update</button><button data-page="Pengaturan"><span class="icon settings" aria-hidden="true"></span>Pengaturan</button></nav>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-head"><h2 id="detail-title"></h2><button class="icon-close" data-close aria-label="Tutup detail">×</button></div><div id="detail-content"></div><button class="btn wide" data-close>Tutup</button></dialog>
+  <dialog id="add-dialog" aria-labelledby="add-title"><form id="add-form"><div class="dialog-head"><h2 id="add-title">Tambah akun contoh</h2><button type="button" class="icon-close" data-close aria-label="Tutup tambah akun">×</button></div><p class="muted">Pratinjau alur. Tidak meminta atau menyimpan token Discord.</p><label class="field">Nama akun<input name="name" required maxlength="36" placeholder="Misalnya Akun Pribadi" autocomplete="off"></label><label class="field">Channel tujuan<input name="channel" required maxlength="60" placeholder="#channel-contoh" autocomplete="off"></label><p class="form-note">Akun muncul sebagai belum dijalankan. Semua data hanya ada dalam mockup ini.</p><button class="btn primary wide" type="submit">Simpan akun contoh</button></form></dialog>
+</body>
+</html>

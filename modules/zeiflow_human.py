@@ -122,6 +122,8 @@ class ZeiFlowHuman:
 
         if not typing_enabled:
             try:
+                if bot.paused or not bot.active:
+                    return False
                 await channel.send(content)
                 return True
             except Exception:
@@ -173,11 +175,15 @@ class ZeiFlowHuman:
                 total_time = round(time.time() - typing_start, 2)
                 bot.last_typing_time = total_time
 
+                if bot.paused or not bot.active:
+                    return False
                 await channel.send(content)
                 return True
 
         except Exception:
             try:
+                if bot.paused or not bot.active:
+                    return False
                 await channel.send(content)
                 return True
             except Exception as final_e:

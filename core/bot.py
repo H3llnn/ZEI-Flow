@@ -45,8 +45,10 @@ from rich.align import Align
 _log = logging.getLogger(__name__)
 
 class ZeiFlowBot(commands.Bot):
-    def __init__(self, token=None, channels=None, proxy_url=None, proxy_auth=None, proxy_label="direct"):
+    def __init__(self, token=None, channels=None, proxy_url=None, proxy_auth=None, proxy_label="direct", managed_config=None):
         self.session = None
+        self.managed_config = managed_config
+        self._managed_tasks = []
         self.base_dir = state.BASE_DIR
         self.config_file = os.path.join(state.CONFIG_DIR, 'settings.json')
         
@@ -91,7 +93,7 @@ class ZeiFlowBot(commands.Bot):
         self.identity = IdentityManager(self)
         self.modules = {}
         self.active = True
-        self.paused = False
+        self.paused = managed_config is not None
         self.warmup_until = time.time() + 10
         self.throttle_until = 0.0
         self.last_sent_time = 0
@@ -136,10 +138,13 @@ class ZeiFlowBot(commands.Bot):
         except Exception as e:
             self.log("ERROR", f"Failed to start history session: {e}")
 
-        asyncio.create_task(self._process_pending_commands())
-        asyncio.create_task(self.zeiflow_queue_worker())
-        asyncio.create_task(self._track_active_time())
+        self._managed_tasks.extend([
+            asyncio.create_task(self._process_pending_commands()),
+            asyncio.create_task(self.zeiflow_queue_worker()),
+            asyncio.create_task(self._track_active_time()),
+        ])
         self.zeiflow_scheduler_task = asyncio.create_task(self.zeiflow_scheduler_worker())
+        self._managed_tasks.append(self.zeiflow_scheduler_task)
         await self._load_cogs()
     
     async def _track_active_time(self):
@@ -179,7 +184,12 @@ class ZeiFlowBot(commands.Bot):
 
     async def on_ready(self):
         if getattr(self, '_already_ready', False):
+            self.is_ready = True
             _log.info(f"Reconnected as {self.user.name}")
+            return
+
+        ready_check = getattr(self, '_managed_ready_check', None)
+        if ready_check is not None and not await ready_check(self):
             return
 
         self.user_id = str(self.user.id)
@@ -536,7 +546,7 @@ class ZeiFlowBot(commands.Bot):
             if not uid and hasattr(self, '_connection') and self.user:
                 uid = str(self.user.id)
             
-            if uid:
+            if uid and self.managed_config is None:
                 user_config_file = os.path.join(state.CONFIG_DIR, f'settings_{uid}.json')
                 
                 if os.path.exists(user_config_file):
@@ -555,7 +565,7 @@ class ZeiFlowBot(commands.Bot):
                     except Exception as e:
                         self.log("ERROR", f"Failed to create settings_{uid}.json: {e}")
             else:
-                self.log("SYS", "Using global settings: settings.json")
+                self.log("SYS", "Using workspace account settings" if self.managed_config is not None else "Using global settings: settings.json")
 
             account_file = os.path.join(self.base_dir, 'config', 'accounts.json')
             if os.path.exists(account_file):
@@ -599,6 +609,8 @@ class ZeiFlowBot(commands.Bot):
             else:
                 self.shortforms = {}
 
+            if self.managed_config is not None:
+                self.config = copy.deepcopy(self.managed_config)
             core_cfg = self.config.get('core', {})
             self.prefix = core_cfg.get('prefix', 'owo ')
             if hasattr(self, '_connection'):
@@ -618,6 +630,22 @@ class ZeiFlowBot(commands.Bot):
         route = f"via {self.proxy_label}" if self.proxy_label != "direct" else "direct connection"
         self.log("SYS", f"Starting bot ({route})...")
         await self.start(self.token)
+
+    async def on_disconnect(self):
+        self.is_ready = False
+
+    async def close(self):
+        self.active = False
+        self.paused = True
+        self.is_ready = False
+        for task in self._managed_tasks:
+            task.cancel()
+        await asyncio.gather(*self._managed_tasks, return_exceptions=True)
+        try:
+            await super().close()
+        finally:
+            if self.session is not None and not self.session.closed:
+                await self.session.close()
 
     def set_cooldown(self, cmd, seconds):
         self.cmd_cooldowns[cmd.lower()] = time.time() + seconds

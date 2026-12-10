@@ -1,6 +1,6 @@
 # Tabler lokal
 
-Paket `@tabler/core` versi **1.8.2**, disiapkan sebagai aset lokal untuk desain dashboard ZeiFlow berikutnya. Aset belum dimuat oleh template dashboard aktif.
+Paket `@tabler/core` versi **1.8.2**, dipakai oleh template `workspace.html` untuk Beranda dan form dashboard tahap pertama. Aset dilayani lokal. Template legacy tetap memakai style sebelumnya agar tidak berbenturan.
 
 Sumber: https://github.com/tabler/tabler dan https://www.npmjs.com/package/@tabler/core.
 

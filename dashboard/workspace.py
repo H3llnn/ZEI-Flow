@@ -1,0 +1,134 @@
+"""Authenticated APIs for the first-stage account workspace."""
+import concurrent.futures
+import os
+import platform
+import secrets
+
+from flask import jsonify, render_template, request, session
+
+from dashboard.account_store import AccountStore, ConflictError, account_key, revision
+
+
+def register_workspace(app, login_required):
+    def store():
+        import core.state as state
+        current = app.config.get('WORKSPACE_STORE')
+        if current is None or str(current.root) != str(state.CONFIG_DIR):
+            current = AccountStore(state.CONFIG_DIR)
+            app.config['WORKSPACE_STORE'] = current
+        return current
+
+    def runtime():
+        return app.config.get('ACCOUNT_RUNTIME')
+
+    def protected_write():
+        token = session.get('workspace_csrf', '')
+        if not token or not secrets.compare_digest(request.headers.get('X-ZeiFlow-CSRF', ''), token):
+            raise PermissionError('Sesi berubah. Muat ulang halaman dan coba lagi.')
+
+    def failure(error):
+        if isinstance(error, PermissionError):
+            code, message = 403, str(error)
+        elif isinstance(error, ConflictError):
+            code, message = 409, str(error)
+        elif isinstance(error, KeyError):
+            code, message = 404, 'Akun tidak ditemukan.'
+        elif isinstance(error, (OSError, concurrent.futures.TimeoutError)):
+            code, message = 503, 'Operasi belum selesai atau file tidak dapat diakses. Muat ulang status sebelum mencoba lagi.'
+        else:
+            code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
+        return jsonify(error=message), code
+
+    @app.route('/legacy')
+    @login_required
+    def legacy_workspace():
+        return render_template('index.html')
+
+    @app.route('/api/workspace')
+    @login_required
+    def workspace_snapshot():
+        try:
+            session.setdefault('workspace_csrf', secrets.token_hex(24))
+            doc = store().document()
+            engine = runtime()
+            if engine is not None:
+                accounts = engine.call(engine.snapshot())
+            else:
+                accounts = [{'id': account_key(a), 'name': a.get('name', 'Akun'),
+                             'enabled': a.get('enabled', True), 'channels': a.get('channels', []),
+                             'status': 'stopped', 'reason': '', 'channel': str(a.get('channels', ['—'])[0] if a.get('channels') else '—'),
+                             'server': '', 'hunt': None, 'battle': None, 'duration': None,
+                             'last': 'Jalankan launcher zeiflow untuk mengaktifkan kontrol akun.', 'busy': False} for a in doc['accounts']]
+            proxies = store()._read(store().root / 'proxies.json', {'proxies': []}).get('proxies', [])
+            return jsonify(accounts=accounts, revision=revision(doc), csrf=session['workspace_csrf'],
+                           managed=engine is not None, host={'mobile': 'TERMUX_VERSION' in os.environ or 'com.termux' in os.environ.get('PREFIX', ''), 'name': platform.node()},
+                           proxies=[{'id': p.get('id'), 'label': p.get('label', 'Proxy')} for p in proxies if p.get('enabled', True)])
+        except (OSError, ValueError, KeyError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
+    @app.route('/api/workspace/accounts', methods=['POST'])
+    @login_required
+    def workspace_account_save():
+        try:
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict):
+                raise ValueError('JSON object diperlukan.')
+            key = payload.get('id')
+            engine = runtime()
+            key = engine.call(engine.save_account(payload)) if engine else store().save_account(payload)
+            return jsonify(id=key, message='Akun disimpan. Belum dijalankan.')
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
+    @app.route('/api/workspace/accounts/<key>/settings', methods=['GET', 'POST'])
+    @login_required
+    def workspace_account_settings(key):
+        try:
+            cfg = store().settings(key)
+            if request.method == 'POST':
+                protected_write()
+                payload = request.get_json(silent=True)
+                if not isinstance(payload, dict):
+                    raise ValueError('JSON object diperlukan.')
+                engine = runtime()
+                if engine:
+                    engine.call(engine.save_settings(key, payload.get('settings'), payload.get('revision')))
+                else:
+                    store().save_settings(key, payload.get('settings'), payload.get('revision'))
+                return jsonify(message='Fitur disimpan. Berlaku saat akun dimulai kembali.')
+            account = store().find(key)
+            return jsonify(settings=cfg, revision=revision(cfg), account={'id': key, 'name': account.get('name', 'Akun'),
+                           'channels': account.get('channels', []), 'enabled': account.get('enabled', True),
+                           'proxy_id': account.get('proxy_id'), 'has_token': bool(account.get('token'))})
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
+    @app.route('/api/workspace/control', methods=['POST'])
+    @login_required
+    def workspace_control():
+        try:
+            protected_write()
+            if runtime() is None:
+                return jsonify(error='Kontrol belum aktif. Buka aplikasi melalui launcher zeiflow.'), 503
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict):
+                raise ValueError('JSON object diperlukan.')
+            return jsonify(results=runtime().call(runtime().control(payload.get('action'), payload.get('ids'))))
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
+    @app.route('/api/workspace/accounts/<key>/acknowledge', methods=['POST'])
+    @login_required
+    def workspace_acknowledge(key):
+        try:
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or payload.get('confirmed') is not True:
+                raise ValueError('Konfirmasi penanganan manual diperlukan.')
+            if runtime() is None:
+                raise ValueError('Launcher belum aktif.')
+            runtime().call(runtime().acknowledge_security(key))
+            return jsonify(message='Konfirmasi dicatat. Akun tetap dijeda atau berhenti sampai kamu melanjutkannya.')
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)

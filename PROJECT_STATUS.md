@@ -1,5 +1,15 @@
 # Status ZeiFlow
 
+## Perkembangan 11 Desember 2026
+
+Workspace tahap pertama memakai Tabler lokal, launcher satu instance, daftar
+seluruh akun tersimpan, tambah/edit tanpa menimpa token kosong,
+konfigurasi per akun dan lifecycle terpisah Mulai/Jeda/Lanjutkan/Berhenti.
+Panduan, bukti pengujian sintetis dan batas perangkat ada di [PHASE1.md](PHASE1.md).
+Keputusan UX ada di [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Backup/update GUI dan
+akses antarperangkat tetap backlog. Bagian di bawah merekam baseline kandidat
+Windows sebelumnya; jangan menganggap bukti baseline sebagai pengujian baru.
+
 Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dari venv kosong dengan seluruh pin versi terpenuhi. CI baseline d10daac sukses pada Python3.10/3.13; hasil CI source kandidat persis dicatat pada manifest artefak. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Selesai

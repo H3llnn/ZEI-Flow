@@ -4,6 +4,13 @@
 
 Identitas visual dan perubahan fork oleh **Zeisss**.
 
+Workspace tahap pertama memakai **Tabler lokal**: Beranda semua akun,
+pengaturan fitur per akun dan kontrol Mulai/Jeda/Lanjutkan/Berhenti lewat web.
+Mulai melalui `python zeiflow_launcher.py`; panduan update tanpa menghapus
+akun ada di [PHASE1.md](PHASE1.md). [Spesifikasi UX](PRODUCT_SPEC.md) membedakan
+fitur tahap pertama dari backlog. Pengujian versi baru di Termux nyata masih
+perlu dilakukan; bukti sintetis tidak dianggap bukti runtime Discord.
+
 ZeiFlow merupakan fork dari NeuraSelf-UwU oleh Routo, dengan branding gelap–lavender, autentikasi dashboard lokal, Overview dan History dari SQLite, serta tool backup/pemulihan riwayat. Proyek masih dalam pengembangan (`0.1.0-rc.1`), bukan penulisan ulang independen.
 
 ## Asal source dan lisensi

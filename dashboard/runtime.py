@@ -1,0 +1,259 @@
+"""One event loop owns bot lifecycles; web requests never run bot coroutines."""
+import asyncio
+import threading
+import time
+
+from dashboard.account_store import account_key
+
+
+class AccountRuntime:
+    def __init__(self, store, bot_factory=None):
+        self.store = store
+        self.bot_factory = bot_factory
+        self.loop = asyncio.new_event_loop()
+        self.records = {}
+        self.thread = threading.Thread(target=self.loop.run_forever, daemon=True, name='zeiflow-accounts')
+        self.thread.start()
+
+    def call(self, coroutine, timeout=5):
+        return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result(timeout)
+
+    def _record(self, key):
+        return self.records.setdefault(key, {'status': 'stopped', 'reason': '', 'bot': None,
+                                            'task': None, 'manual_pause': False, 'started': None,
+                                            'elapsed': None, 'security_hold': False,
+                                            'baseline_hunt': 0, 'baseline_battle': 0,
+                                            'last': 'Belum dijalankan', 'hunt': None, 'battle': None})
+
+    async def snapshot(self):
+        import core.state as state
+        result = []
+        for account in self.store.document()['accounts']:
+            key = account_key(account)
+            record = self._record(key)
+            bot = record['bot']
+            status = record['status']
+            reason = record['reason']
+            uid = str(bot.user.id) if bot is not None and bot.user else None
+            stats = state.account_stats.get(uid, {}) if uid else {}
+            if bot is not None and status not in ('stopping', 'attention'):
+                if getattr(bot, 'paused', False) and (not record['manual_pause'] or getattr(bot, 'throttle_until', 0) == float('inf') or stats.get('current_captcha')):
+                    status = 'attention'
+                    reason = 'Akun dijeda oleh sistem keamanan. Periksa pesan Discord dan tangani verifikasi secara manual.'
+                    record.update(security_hold=True, reason=reason)
+                elif not getattr(bot, 'is_ready', False):
+                    status = 'connecting'
+                else:
+                    status = 'paused' if record['manual_pause'] else 'running'
+            logs = [entry for entry in state.command_logs if uid and str(entry.get('bot_id')) == uid]
+            if stats:
+                record['hunt'] = max(0, stats.get('session_hunt_count', 0) - record['baseline_hunt'])
+                record['battle'] = max(0, stats.get('session_battle_count', 0) - record['baseline_battle'])
+            result.append({'id': key, 'name': account.get('name', 'Akun'),
+                           'enabled': account.get('enabled', True), 'status': status,
+                           'reason': reason, 'channels': account.get('channels', []),
+                           'security_hold': record['security_hold'],
+                           'channel': record.get('channel_name') or str(account.get('channels', ['—'])[0] if account.get('channels') else '—'),
+                           'server': record.get('server_name', ''),
+                           'hunt': record['hunt'], 'battle': record['battle'],
+                           'duration': int(time.time() - record['started']) if bot is not None and record['started'] else record['elapsed'],
+                           'last': str(logs[0].get('message', record['last']) if logs and status == 'running' else record['last']).replace(account.get('token', '') or '\x00', '[disamarkan]'),
+                           'busy': status in ('connecting', 'stopping')})
+        return result
+
+    async def _ready_check(self, key, bot):
+        import core.state as state
+        record = self._record(key)
+        try:
+            for identifier in self.store.find(key)['channels']:
+                channel = bot.get_channel(int(identifier))
+                if channel is None:
+                    channel = await bot.fetch_channel(int(identifier))
+                if hasattr(channel, 'permissions_for'):
+                    permissions = channel.permissions_for(channel.guild.me)
+                    if not permissions.view_channel or not permissions.send_messages:
+                        raise PermissionError()
+                if int(identifier) == int(bot.channel_id):
+                    record['channel_name'] = getattr(channel, 'name', str(identifier))
+                    record['server_name'] = getattr(getattr(channel, 'guild', None), 'name', '')
+        except Exception:
+            record.update(status='attention', reason='Channel tidak dapat diakses. Periksa ID dan izin akun.')
+            return False
+        bot.paused = record['manual_pause']
+        stats = state.account_stats.get(str(bot.user.id), {})
+        record['baseline_hunt'] = stats.get('session_hunt_count', 0)
+        record['baseline_battle'] = stats.get('session_battle_count', 0)
+        return True
+
+    async def _run(self, key, account, config):
+        import core.state as state
+        record = self._record(key)
+        connection = None
+        bot = None
+        try:
+            if self.bot_factory is None:
+                from core.bot import ZeiFlowBot
+                from utils.proxy_manager import resolve_account_proxy
+                proxy_url, proxy_auth, proxy_label = resolve_account_proxy(account)
+                if account.get('proxy_id') and not proxy_url:
+                    raise ValueError('proxy unavailable')
+                factory = ZeiFlowBot
+                extra = {'proxy_url': proxy_url, 'proxy_auth': proxy_auth, 'proxy_label': proxy_label}
+            else:
+                factory = self.bot_factory
+                extra = {}
+            bot = factory(token=account['token'], channels=account['channels'], managed_config=config, **extra)
+            bot.paused = True
+            bot._managed_ready_check = lambda instance: self._ready_check(key, instance)
+            record['bot'] = bot
+            state.bot_instances.append(bot)
+            connection = asyncio.create_task(bot.run_bot())
+            deadline = self.loop.time() + 60
+            while not getattr(bot, 'is_ready', False):
+                if record['status'] == 'attention':
+                    return
+                if connection.done():
+                    await connection
+                    raise ConnectionError()
+                if self.loop.time() >= deadline:
+                    raise TimeoutError()
+                await asyncio.sleep(.1)
+            record.update(status='running', started=time.time(), last='Akun terhubung')
+            await connection
+            if record['status'] != 'stopping':
+                record.update(status='attention', reason='Koneksi akun berakhir. Periksa koneksi lalu coba lagi.')
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            # Exceptions from transports may contain credentials. Never expose them.
+            record.update(status='attention', reason='Tidak dapat menghubungkan akun. Periksa token, proxy, dan koneksi.')
+        finally:
+            if bot is not None:
+                if bot.user and record['started']:
+                    stats = state.account_stats.get(str(bot.user.id), {})
+                    record['hunt'] = max(0, stats.get('session_hunt_count', 0) - record['baseline_hunt'])
+                    record['battle'] = max(0, stats.get('session_battle_count', 0) - record['baseline_battle'])
+                    record['elapsed'] = int(time.time() - record['started'])
+                bot.paused = True
+                bot.active = False
+                try:
+                    await asyncio.wait_for(bot.close(), timeout=10)
+                except Exception:
+                    record['reason'] = 'Koneksi sudah dihentikan; pemeriksaan penutupan mengalami kendala.'
+                if bot in state.bot_instances:
+                    state.bot_instances.remove(bot)
+            if connection is not None:
+                connection.cancel()
+                await asyncio.gather(connection, return_exceptions=True)
+            record['bot'] = None
+
+    async def control(self, action, keys=None):
+        if action not in ('start', 'pause', 'resume', 'stop'):
+            raise ValueError('Tindakan tidak dikenal.')
+        accounts = self.store.document()['accounts']
+        known = {account_key(a) for a in accounts}
+        if keys is not None and (not isinstance(keys, list) or any(not isinstance(k, str) or k not in known for k in keys)):
+            raise ValueError('Pilihan akun tidak valid.')
+        before = {row['id']: row for row in await self.snapshot()}
+        results = []
+        for account in accounts:
+            key = account_key(account)
+            if keys is not None and key not in keys:
+                continue
+            record = self._record(key)
+            status = before[key]['status']
+            changed = False
+            if action == 'start' and account.get('enabled', True) and status == 'stopped':
+                if not account.get('token') or not account.get('channels'):
+                    record.update(status='attention', reason='Token dan channel wajib diisi sebelum memulai.')
+                else:
+                    from dashboard.account_store import channel_ids
+                    try:
+                        channel_ids(account['channels'])
+                        config = self.store.settings(key)
+                        record.update(status='connecting', reason='', manual_pause=False, started=None,
+                                      elapsed=None, hunt=None, battle=None, last='Memeriksa kesiapan akun…')
+                        record['task'] = asyncio.create_task(self._run(key, account, config))
+                        changed = True
+                    except (OSError, ValueError):
+                        record.update(status='attention', reason='Konfigurasi akun tidak valid. Periksa channel dan pengaturan fitur.')
+            elif action in ('start', 'resume') and status == 'paused' and account.get('enabled', True):
+                record['manual_pause'] = False
+                record['bot'].paused = False
+                record.update(status='running', last='Aktivitas dilanjutkan')
+                changed = True
+            elif action == 'pause' and status == 'running':
+                record['manual_pause'] = True
+                record['bot'].paused = True
+                record.update(status='paused', last='Dijeda oleh pengguna')
+                changed = True
+            elif action == 'stop' and record['status'] != 'stopping' and (record['bot'] is not None or record['status'] == 'connecting'):
+                # Stop never clears a security hold into a state Mulai Semua can resume.
+                held = status == 'attention'
+                reason = before[key]['reason']
+                record['status'] = 'stopping'
+                if record['task'] is not None:
+                    record['task'].cancel()
+                    await asyncio.gather(record['task'], return_exceptions=True)
+                record.update(status='attention' if held else 'stopped', reason=reason if held else '',
+                              last='Koneksi akun dihentikan', manual_pause=False)
+                changed = True
+            results.append({'id': key, 'changed': changed})
+        return results
+
+    async def reset_after_edit(self, key):
+        record = self._record(key)
+        if record['bot'] is not None:
+            raise ValueError('Hentikan akun sebelum mengubah akun atau pengaturannya.')
+        if record['security_hold']:
+            record.update(status='attention', last='Pengaturan tersimpan. Penanganan keamanan masih diperlukan.')
+        else:
+            record.update(status='stopped', reason='', last='Pengaturan diperbarui; belum dijalankan')
+
+    async def acknowledge_security(self, key):
+        self.store.find(key)
+        record = self._record(key)
+        if not record['security_hold']:
+            raise ValueError('Akun tidak sedang menunggu penanganan keamanan.')
+        # This is an explicit user acknowledgement, never a solver or auto-resume.
+        bot = record['bot']
+        if bot is not None:
+            import core.state as state
+            bot.paused = True
+            bot.throttle_until = 0
+            if bot.user:
+                state.account_stats.get(str(bot.user.id), {}).update(current_captcha=None)
+        record.update(security_hold=False, status='paused' if bot else 'stopped',
+                      manual_pause=bool(bot), reason='', last='Penanganan manual dikonfirmasi; aktivitas belum dilanjutkan')
+
+    async def save_account(self, payload):
+        key = payload.get('id')
+        if key:
+            record = self._record(key)
+            if record['bot'] is not None or record['status'] in ('connecting', 'stopping'):
+                raise ValueError('Hentikan akun sebelum mengubah pengaturannya.')
+        key = self.store.save_account(payload)
+        await self.reset_after_edit(key)
+        return key
+
+    async def save_settings(self, key, cfg, expected_revision):
+        record = self._record(key)
+        if record['bot'] is not None or record['status'] in ('connecting', 'stopping'):
+            raise ValueError('Hentikan akun sebelum menyimpan fitur. Pengaturan berlaku saat Mulai berikutnya.')
+        self.store.save_settings(key, cfg, expected_revision)
+        await self.reset_after_edit(key)
+
+    def close(self):
+        async def shutdown():
+            for record in self.records.values():
+                if record['task'] is not None and not record['task'].done() and record['status'] != 'stopping':
+                    record['status'] = 'stopping'
+                    record['task'].cancel()
+            await asyncio.gather(*(r['task'] for r in self.records.values() if r['task'] is not None), return_exceptions=True)
+        try:
+            self.call(shutdown(), timeout=20)
+        finally:
+            self.loop.call_soon_threadsafe(self.loop.stop)
+            self.thread.join(timeout=5)
+            if not self.thread.is_alive():
+                self.loop.close()

@@ -49,6 +49,13 @@ class SetupExitCodeTests(unittest.TestCase):
         self.engine.environment_healthy.return_value = True
         self.assertEqual(self.invoke('--setup-only'), 0)
         self.engine.run_full_setup.assert_not_called()
+        self.engine.ensure_config_files.assert_called_once()
+
+    def test_healthy_environment_still_rejects_failed_config_check(self):
+        self.engine.environment_healthy.return_value = True
+        self.engine.ensure_config_files.return_value = False
+        self.assertEqual(self.invoke('--setup-only'), 1)
+        self.engine.run_full_setup.assert_not_called()
 
     def test_quick_setup_failure_after_healthy_check_exits_nonzero(self):
         self.engine.environment_healthy.return_value = True
