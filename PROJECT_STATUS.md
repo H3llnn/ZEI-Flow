@@ -1,6 +1,6 @@
 # Status ZeiFlow
 
-Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi kini mem-pin Werkzeug2.3.8 setelah verifikasi Windows terisolasi.
+Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`; 49 tes lokal lulus dan CI Python3.10/3.13 sukses. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Selesai
 
@@ -22,9 +22,9 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 
 | Area | Hasil terverifikasi | Belum dibuktikan |
 | --- | --- | --- |
-| Tes Python | 34 tes lokal lulus; [CI baseline sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992), dua job, 19 detik | Runtime bot, setup aplikasi penuh |
+| Tes Python | 49 tes lokal lulus; [CI078663f sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48483665453), dua job Python3.10/3.13, 23 detik | Runtime bot, setup dengan dependency belum tersedia |
 | Dashboard | Flask, endpoint, template, JS/CSS dan Chart.js asli dengan SQLite/config sintetis; login/logout, Overview/History, navigasi; desktop dan mobile 320/390 px | Operasi akun nyata, perubahan konfigurasi pengguna, seluruh fitur setiap halaman |
-| Windows installer | Lima skenario clone/update/backup/kegagalan dengan setup stub dan Git lokal | Setup aplikasi sebenarnya, auto-install Python/Git |
+| Windows installer | Clone/update+backup dengan setup asli --setup-only dan Git lokal; fault injection menghasilkan batch exit1, auth tetap dan akun kosong; sebelumnya lima skenario dengan stub juga lulus | Auto-install Python/Git, dependency-missing bootstrap, peluncuran --quick produksi |
 | Dependency Windows | Venv baru Python3.13.17 dan3.10.11: requirements aplikasi + numpy/Pillow/onnxruntime, pip check, 13 import, 34 tes masing-masing lulus dengan Werkzeug2.3.8 | Fitur dependency saat dipakai aplikasi, full setup dan installer Python resmi |
 | Setup login | Tujuh skenario metode setup/Rich Prompt asli pada konfigurasi sementara; termasuk terminal Windows, password tidak echo, validasi dan setup ulang tanpa perubahan | Konfigurasi pengguna sebenarnya, Ctrl+C, full setup aplikasi |
 | Shell installer | `bash -n` dan pemeriksaan gate backup | Instalasi Termux dan notifikasi perangkat |
@@ -45,6 +45,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
 - [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
 - [ ] Menetapkan prosedur rilis; versi masih `0.1.0-dev`, tanpa feed update ZeiFlow.
+- [x] Menyusun checklist kandidat, bukti pengujian, cakupan dukungan, pengemasan dan persetujuan publikasi; pelaksanaan rilis belum dilakukan.
 
 Daftar ini mencatat pekerjaan tersisa, bukan persetujuan untuk menjalankan semuanya sekaligus. Lingkup berikutnya dipilih bersama pengguna.
 

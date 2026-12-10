@@ -17,12 +17,12 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 - Source sudah dipush ke repository private [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow).
 - Overview dan History dashboard login membaca SQLite lokal. Demo standalone tetap menggunakan data sintetis.
 - Dashboard Flask dan grafik asli telah diuji melalui browser dengan konfigurasi/SQLite sintetis terisolasi, termasuk mobile 320 dan 390 px. Pengujian ini tidak menggunakan akun Discord atau database pengguna.
-- Alur installer Windows telah diuji dengan setup stub; setup aplikasi penuh belum diverifikasi. Termux belum diuji pada perangkat nyata.
+- Installer Windows diuji dengan setup asli --setup-only pada checkout sementara, termasuk update/backup dan propagasi exit1 saat gagal. Auto-install Python/Git, bootstrap saat dependency belum tersedia dan peluncuran bot belum diverifikasi. Termux belum diuji pada perangkat nyata.
 - Instalasi dependency Windows terisolasi pada Python 3.13.17 sudah lulus: requirements aplikasi ditambah numpy/Pillow/onnxruntime dari setup, `pip check`, 13 import, dan 34 tes proyek. `Werkzeug==2.3.8` dipin agar selaras dengan Flask 2.3.0 dan environment CI. Setup aplikasi penuh tetap belum diverifikasi.
 - Verifikasi yang sama lulus pada Python 3.10.11, memakai interpreter standalone dan venv terpisah di D melalui `uv --no-bin --no-registry`. Python global tidak diganti; installer resmi Python `.exe` tidak dijalankan.
-- Baseline kode `0d9ba24`: 34 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992). CI mencakup tes autentikasi, kompatibilitas/backup riwayat, dan syntax installer shell; bukan pengujian bot atau browser otomatis.
+- Baseline kode `078663f`: 49 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48483665453). CI mencakup autentikasi, riwayat/backup, transport DNS/TLS, notifikasi Termux, exit code setup dan syntax installer shell; bukan pengujian bot atau browser otomatis.
 
-Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md). Syarat kandidat serta pekerjaan menuju rilis tersedia di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi. Jangan commit token, API key, data akun pribadi, atau log sensitif.
 
