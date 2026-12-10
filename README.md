@@ -115,3 +115,9 @@ Tool backup manual sudah diperiksa dengan SQLite WAL aktif. Instalasi/update pen
 Halaman History pada dashboard login menampilkan timeline sesi dari SQLite melalui `/api/history/analytics`, dengan pencarian ID/tanggal/status, pilihan sesi, serta filter tanggal inklusif. Ringkasan statistik tetap mencakup seluruh waktu; grafik cash tetap memakai seluruh riwayat cash. Nama profil tidak ditampilkan karena skema sesi belum menyimpannya. Status "Belum tercatat selesai" tidak menjamin sesi masih aktif.
 
 `demo/index.html` tetap merupakan demo terpisah dengan data sintetis. Integrasi lokal menangani data kosong, gagal memuat, dan login kedaluwarsa tanpa menampilkan hasil lama sebagai data baru.
+
+## Overview lokal
+
+Overview pada dashboard login menggunakan endpoint analytics SQLite yang sama dengan History. Kartu menampilkan total sesi, commands, hunts, dan battles seluruh waktu. Grafik menampilkan commands per sesi untuk maksimal 20 ID sesi terakhir; daftar menampilkan tiga sesi terbaru. Identitas profil dan uptime contoh sudah dilepas dari halaman ini karena tidak tersedia dalam statistik SQLite.
+
+Data dimuat saat dashboard dibuka, saat kembali ke Overview, atau saat **Refresh Overview** ditekan; bukan pembaruan otomatis berkala. Database kosong menampilkan nol dan pesan kosong. Kegagalan memuat/login kedaluwarsa menghapus angka lama. Bila Chart.js tidak tersedia, statistik teks tetap dapat dibaca. Demo standalone tetap menggunakan data sintetis.

@@ -122,25 +122,21 @@
 
         <main class="content-area">
             <section id="overview" class="view active-view zf-overview" aria-labelledby="overview-title">
-                <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview <span class="zf-demo">Demo</span></h1><p>Aktivitas dan progres dalam satu tampilan.</p></div><span class="zf-demo-note">Data contoh · tidak terhubung ke akun</span></header>
+                <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview</h1><p>Statistik seluruh waktu dari database lokal.</p></div><button class="btn-control" type="button" onclick="loadOverview()">Refresh Overview</button></header>
+                <p id="overview-status" role="status" aria-live="polite">Memuat statistik lokal…</p>
                 <div class="zf-metrics">
-                    <article class="zf-card"><span>Sessions</span><strong>12</strong><small>Contoh sesi hari ini</small></article>
-                    <article class="zf-card"><span>Events</span><strong>1,248</strong><small>Contoh aktivitas tercatat</small></article>
-                    <article class="zf-card"><span>Uptime</span><strong>02:34:18</strong><small>Durasi contoh sesi</small></article>
-                    <article class="zf-card"><span>Profiles</span><strong>3</strong><small>1 ready · 1 paused · 1 offline</small></article>
+                    <article class="zf-card"><span>Sessions</span><strong id="overview-sessions">—</strong><small>Total sesi tersimpan</small></article>
+                    <article class="zf-card"><span>Commands</span><strong id="overview-commands">—</strong><small>Total commands tersimpan</small></article>
+                    <article class="zf-card"><span>Hunts</span><strong id="overview-hunts">—</strong><small>Total hunts tersimpan</small></article>
+                    <article class="zf-card"><span>Battles</span><strong id="overview-battles">—</strong><small>Total battles tersimpan</small></article>
                 </div>
                 <div class="zf-panels">
-                    <article class="zf-card zf-chart"><div class="zf-panel-heading"><h2>Activity</h2><span>Data contoh · 10:00–13:00</span></div>
-                        <svg viewBox="0 0 640 280" role="img" aria-label="Grafik data contoh: aktivitas meningkat dari 300 ke 1.248 antara pukul 10.00 dan 13.00">
-                            <defs><linearGradient id="zf-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c995ff" stop-opacity=".3"/><stop offset="1" stop-color="#c995ff" stop-opacity="0"/></linearGradient></defs>
-                            <g stroke="#352a43" stroke-width="1"><path d="M45 25H620M45 85H620M45 145H620M45 205H620M45 245H620"/><path d="M45 25V245M185 25V245M330 25V245M475 25V245M620 25V245"/></g>
-                            <path d="M45 205C90 210 95 180 135 185S185 130 230 155S285 100 330 120S390 65 430 90S485 45 525 60S580 45 620 32V245H45Z" fill="url(#zf-area)"/>
-                            <path d="M45 205C90 210 95 180 135 185S185 130 230 155S285 100 330 120S390 65 430 90S485 45 525 60S580 45 620 32" fill="none" stroke="#c995ff" stroke-width="3"/>
-                            <g fill="#b4aebe" font-size="12" font-family="system-ui"><text x="0" y="30">1.3k</text><text x="10" y="150">650</text><text x="25" y="248">0</text><text x="45" y="272">10:00</text><text x="310" y="272">11:30</text><text x="585" y="272">13:00</text></g>
-                        </svg>
+                    <article class="zf-card zf-chart"><div class="zf-panel-heading"><h2>Commands per sesi</h2><span>Maksimal 20 sesi terakhir · urutan ID sesi</span></div>
+                        <p id="overview-chart-empty" hidden>Belum ada sesi tersimpan.</p>
+                        <div class="zf-overview-chart"><canvas id="overview-chart" role="img" aria-label="Grafik commands per sesi; ringkasan tersedia pada kartu statistik dan daftar sesi terbaru"></canvas></div>
                     </article>
-                    <div class="zf-side-panels"><article class="zf-card"><h2>Profiles</h2><ul class="zf-list"><li><span>Alpha</span><span class="zf-status zf-ready">● Ready</span></li><li><span>Beta</span><span class="zf-status zf-paused">● Paused</span></li><li><span>Gamma</span><span class="zf-status zf-offline">● Offline</span></li></ul></article>
-                    <article class="zf-card"><h2>Activity log</h2><ul class="zf-list zf-log"><li><span>Session started <small>Alpha</small></span><time>12:57</time></li><li><span>Profile paused <small>Beta</small></span><time>12:41</time></li><li><span>Profile went offline <small>Gamma</small></span><time>12:19</time></li></ul></article></div>
+                    <div class="zf-side-panels"><article class="zf-card"><h2>Sumber data</h2><p>Snapshot SQLite lokal, diperbarui saat halaman dibuka atau Refresh ditekan.</p><p>Identitas profil dan uptime tidak tersedia dalam statistik ini.</p></article>
+                    <article class="zf-card"><h2>Sesi terbaru</h2><ul id="overview-recent" class="zf-list zf-log"></ul></article></div>
                 </div>
             </section>
 
@@ -552,6 +548,7 @@
     </div>
 
     <script src="/static/js/core.js"></script>
+    <script src="/static/js/overview.js"></script>
     <script src="/static/js/navigation.js"></script>
     <script src="/static/js/accounts.js"></script>
     <script src="/static/js/proxies.js"></script>

@@ -39,6 +39,7 @@ function updateMobileControls() {
 document.addEventListener('DOMContentLoaded', () => {
     console.log("DOM Content Loaded - Initializing...");
     initDashCharts();
+    loadOverview();
     window.fetchAccounts();
     if (typeof fetchProxies === 'function') fetchProxies();
     fetchAccountConfig();

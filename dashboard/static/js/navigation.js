@@ -59,6 +59,7 @@ window.nav = function(id, el) {
     if (id === 'proxies' && typeof fetchProxies === 'function') fetchProxies();
     if (id === 'config') loadConfig();
     if (id === 'history') loadHistory();
+    if (id === 'overview') loadOverview();
     if (id === 'security') {
         fetchSecuritySummary();
         pollForCaptchas();

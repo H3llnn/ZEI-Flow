@@ -47,6 +47,10 @@
 .zf-panel-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
 .zf-panel-heading>span { font-size:11px; color:var(--text-muted); }
 .zf-chart svg { display:block; width:100%; height:auto; margin-top:24px; }
+.zf-overview-chart { position:relative; height:280px; margin-top:24px; }
+#overview [hidden] { display:none !important; }
+#overview-status { color:var(--text-muted); font-size:13px; }
+#overview .zf-card strong, #overview-recent { overflow-wrap:anywhere; }
 .zf-side-panels { display:grid; gap:20px; }
 .zf-list { list-style:none; padding:0; margin:0; }
 .zf-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); font-size:13px; }
