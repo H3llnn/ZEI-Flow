@@ -21,9 +21,11 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: b
 
 ## Pengujian yang masih terbuka
 
+Temuan terbaru: uji setup-only asli dari venv kosong Python3.10.11 selesai exit0; pip check, 13 import dan 49 tes lulus. Namun pin rich14.2.0/aiohttp3.12.15 tidak dipenuhi (terpasang15.0.0/3.14.5). Item bootstrap tetap terbuka sampai penegakan pin diperbaiki dan instalasi ulang lulus; exit0 saja tidak cukup.
+
 | Pekerjaan | Kriteria selesai | Bukti yang disimpan |
 | --- | --- | --- |
-| Installer Windows saat dependency belum ada | Pada lingkungan bersih dan target D, pemasangan dependency lewat setup asli berhasil; kegagalan instalasi menghasilkan nonzero; tidak menyentuh akun/token pengguna | Versi OS/Python, commit, log installer/setup, pip check, exit code |
+| Installer Windows saat dependency belum ada | Pada lingkungan bersih dan target D, pemasangan dependency lewat setup asli berhasil dan semua pin requirements dipenuhi; kegagalan instalasi menghasilkan nonzero; tidak menyentuh akun/token pengguna | Versi OS/Python, commit, log installer/setup, pemeriksaan pin, pip check, exit code |
 | Auto-install Python/Git, bila didukung | Berhasil dan gagal diuji tanpa mengganggu instalasi pengguna; lokasi pemasangan dan perubahan sistem terdokumentasi | Log VM/lingkungan uji dan perubahan yang terjadi |
 | Alur installer produksi | Jalur yang akan didokumentasikan untuk pengguna diuji sesuai cakupan rilis. Hasil setup-only tidak dianggap bukti quick launch/bot | Perintah/flag, perbedaan harness, hasil, batas pengujian |
 | Termux, bila didukung | Instalasi perangkat nyata; notification/vibrate/toast/TTS/media-player berhasil, kanal nonaktif dihormati, dan API yang tidak tersedia tidak merusak alur | Versi Android/Termux/Termux:API, izin, log dan hasil tiap fitur; tanpa akun Discord |

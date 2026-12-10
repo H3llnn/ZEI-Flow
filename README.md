@@ -49,6 +49,8 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Status installer
 
+**Temuan bootstrap dari venv kosong:** setup-only berhasil exit0, pip check, 13 import dan 49 tes lulus pada Python3.10.11, tetapi bootstrap mempertahankan rich15.0.0 dan aiohttp3.14.5 meskipun requirements mem-pin14.2.0 dan3.12.15. Pemeriksaan paket saat ini melewati versi yang sudah bisa diimport tanpa memeriksa pin. Kesesuaian versi bootstrap belum terverifikasi sebagai lulus; perbaikannya masih terbuka.
+
 Uji installer dengan checkout sementara dan setup asli `--setup-only` sudah lulus untuk clone serta update dengan backup. Salinan batch uji mengubah target/repo dan flag `--quick` menjadi `--setup-only` agar tidak menjalankan akun/bot. Propagasi kegagalan sudah diperbaiki: setup awal gagal, quick setup gagal, atau quick setup tidak mendapatkan akun menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli membuktikan kegagalan engine diteruskan sampai batch tanpa pesan sukses, dengan auth tetap dan akun kosong. Auto-install Python/Git dan peluncuran bot pada alur `--quick` produksi belum diverifikasi.
 
 Engine `run_full_setup()` telah diuji pada fixture Python3.10.11 dengan dependency yang sudah terpasang: setup normal, setup ulang tanpa perubahan auth, dan bootstrap paksa semuanya lulus. Pemeriksaan bootstrap memakai salinan requirements asli. Tidak menjalankan akun Discord; hasil ini belum membuktikan seluruh entry point installer atau auto-install Python/Git/dependency yang belum tersedia.
