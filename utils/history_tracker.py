@@ -22,7 +22,19 @@ import sqlite3
 from datetime import datetime
 import calendar
 
-HISTORY_FILE = 'data/zeiflow_history.db'
+def resolve_history_file():
+    current = 'data/zeiflow_history.db'
+    legacy = 'data/neura_history.db'  # Compatibility with existing upstream data.
+    if os.path.exists(current) and os.path.exists(legacy):
+        raise RuntimeError(
+            "Both legacy and ZeiFlow history databases exist. "
+            "Back up both databases and choose which history to use before starting; "
+            "ZeiFlow will not merge or overwrite them automatically."
+        )
+    return legacy if os.path.exists(legacy) else current
+
+
+HISTORY_FILE = resolve_history_file()
 LEGACY_HISTORY_FILE = 'data/history.json'
 
 def get_db():

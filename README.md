@@ -66,3 +66,9 @@ Workflow `Dashboard auth` menjalankan tes autentikasi pada Python 3.10 dan 3.13 
 Buka `demo/index.html` langsung di browser setelah clone. Demo memuat Overview, Profiles dengan pencarian/filter, serta Settings tampilan lokal (ukuran teks dan kepadatan kartu). Preferensi tampilan disimpan di localStorage browser dan bisa di-reset; jika penyimpanan diblokir, perubahan hanya berlaku selama sesi. Seluruh profil dan statistik adalah data contoh; demo tidak menggunakan token, menyimpan kredensial, atau menghubungi backend.
 
 Demo juga menyediakan History & Activity Log: cuplikan enam event sintetis bertanggal 9 Desember 2026, pencarian pesan, filter profil/jenis, dan reset filter. Ini bukan riwayat akun nyata atau seluruh event statistik Overview.
+
+## Kompatibilitas riwayat lama
+
+Jika hanya `data/neura_history.db` yang tersedia, ZeiFlow tetap memakai database tersebut untuk mempertahankan riwayat. Instalasi baru memakai `data/zeiflow_history.db`. File lama tidak dipindah atau dihapus otomatis.
+
+Jika kedua database tersedia, startup dihentikan sebelum inisialisasi database. Cadangkan keduanya dan tentukan riwayat yang ingin dipakai sebelum melanjutkan. Tidak ada penggabungan otomatis; pemeriksaan ini tidak membuktikan file database sehat atau kompatibel dengan perubahan schema lain.

@@ -23,3 +23,8 @@
 
 - Windows menolak folder tujuan non-Git yang sudah ada, tanpa menghapus isinya.
 - Windows dan shell memperbarui repository dengan `git pull --ff-only`.
+
+## Kompatibilitas riwayat
+
+- Gunakan database SQLite lama jika belum ada database ZeiFlow.
+- Hentikan startup bila database lama dan baru sama-sama ada; tidak menggabungkan atau menghapus file.
