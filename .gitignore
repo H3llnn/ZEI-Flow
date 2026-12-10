@@ -123,6 +123,8 @@ Desktop.ini
 *.sqlite
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
 
 # ZeiFlow local configuration and working artifacts
 .env
