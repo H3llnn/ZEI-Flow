@@ -80,6 +80,33 @@ class HistoryCompatibilityTests(unittest.TestCase):
                 self.assertEqual([s['date'] for s in data['sessions']], expected)
                 self.assertEqual(data['totals']['total_sessions'], 3)
 
+    def test_cash_date_filters_include_whole_days_and_preserve_source(self):
+        self.seed("data/zeiflow_history.db", 23)
+        module = self.load_tracker()
+        timestamps = ['2026-12-08 23:59:59', '2026-12-09 00:00:00',
+                      '2026-12-09 12:00:00', '2026-12-09 23:59:59.999',
+                      '2026-12-10 00:00:00']
+        with closing(sqlite3.connect(module.HISTORY_FILE)) as conn:
+            conn.executemany('INSERT INTO cash_history(timestamp, amount) VALUES (?, ?)',
+                             [(timestamp, i * 100) for i, timestamp in enumerate(timestamps)])
+            conn.commit()
+        for start, end, indices in [
+            (None, None, [0, 1, 2, 3, 4]),
+            ('2026-12-09', None, [1, 2, 3, 4]),
+            (None, '2026-12-09', [0, 1, 2, 3]),
+            ('2026-12-09', '2026-12-09', [1, 2, 3]),
+            ('2026-12-08', '2026-12-09', [0, 1, 2, 3]),
+            ('2027-01-01', None, []),
+            ('2026-12-10', '2026-12-09', []),
+        ]:
+            with self.subTest(start=start, end=end):
+                data = module.get_analytics_data(start, end)
+                self.assertEqual(data['cash_history'],
+                                 [{'timestamp': timestamps[i], 'amount': i * 100} for i in indices])
+                self.assertEqual(data['totals']['total_sessions'], 1)
+        with closing(sqlite3.connect(module.HISTORY_FILE)) as conn:
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM cash_history').fetchone()[0], 5)
+
     def test_conflicting_databases_stop_without_modifying_either(self):
         self.seed("data/neura_history.db", 17)
         self.seed("data/zeiflow_history.db", 23)

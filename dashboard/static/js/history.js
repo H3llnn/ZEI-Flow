@@ -59,7 +59,7 @@ window.loadHistory = async function() {
         
         window.populateSessionDropdown();
         renderHistoryTimeline();
-        status.textContent = 'Riwayat lokal dimuat. Statistik ringkasan mencakup seluruh waktu; filter tanggal berlaku untuk sesi.';
+        status.textContent = 'Riwayat lokal dimuat. Ringkasan seluruh waktu; filter tanggal berlaku untuk sesi dan cash menurut tanggal tersimpan.';
         document.querySelectorAll('#history .analytics-grid, #history .charts-row-top, #history .charts-row-bottom').forEach(el => el.hidden = false);
         renderCharts();
     } catch (e) {
@@ -230,7 +230,7 @@ window.renderCharts = function renderCharts() {
         const cashData = globalAnalyticsData.cash_history || [];
         console.log(' cashData length:', cashData.length);
         if (!cashData || cashData.length === 0) {
-            showChartEmpty('cashHistoryChart', '— No cash history recorded —');
+            showChartEmpty('cashHistoryChart', '— Tidak ada riwayat cash dalam rentang tanggal —');
             if (cashChart) { cashChart.destroy(); cashChart = null; }
             console.log(' No cash data, showing empty state');
         } else {
@@ -241,7 +241,7 @@ window.renderCharts = function renderCharts() {
                 cashChart = new Chart(cctx, {
                     type: 'line',
                     data: {
-                        labels: cashData.map(c => c.timestamp ? c.timestamp.split(' ')[1] || c.timestamp : ''),
+                        labels: cashData.map(c => c.timestamp || ''),
                         datasets: [{
                             label: 'Cash Flow',
                             data: cashData.map(c => c.amount),

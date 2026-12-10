@@ -11,6 +11,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 - [x] Backup/restore riwayat lewat CLI, validasi SQLite dan safety backup sebelum restore.
 - [x] Backup sebelum update installer; kegagalan backup membatalkan update.
 - [x] History lokal: timeline, pencarian, filter tanggal/sesi, reset, kondisi kosong/error/login kedaluwarsa, toolbar mobile.
+- [x] Grafik cash mengikuti filter tanggal inklusif History, dengan label tanggal/waktu dan kondisi kosong; tidak mengikuti pilihan sesi.
 - [x] Overview lokal: total sesi/commands/hunts/battles, grafik maksimal 20 sesi terakhir, daftar tiga sesi terbaru, Refresh dan penanganan kegagalan.
 - [x] Demo standalone Overview, Profiles, History, dan pengaturan tampilan dengan data sintetis.
 - [x] CI Python 3.10/3.13 dan pemeriksaan syntax installer shell.
@@ -44,12 +45,11 @@ Daftar ini mencatat pekerjaan tersisa, bukan persetujuan untuk menjalankan semua
 
 - Backup/restore melalui dashboard sebagai alternatif CLI.
 - Pemeriksaan kesehatan konfigurasi, database, dan dependency lokal.
-- Filter tanggal untuk grafik cash; grafik saat ini tetap memakai seluruh riwayat cash.
 
 ## Batas perilaku saat ini
 
 - Overview memakai snapshot ketika halaman dibuka, kembali melalui navigasi, atau Refresh ditekan; tidak ada polling statistik baru.
-- Ringkasan History mencakup seluruh waktu; filter tanggal diterapkan pada sesi. SQLite sesi belum menyimpan identitas profil.
+- Ringkasan History mencakup seluruh waktu; filter tanggal diterapkan pada sesi dan cash. Cash memakai tanggal lokal tersimpan dan tidak terikat pilihan sesi. SQLite sesi belum menyimpan identitas profil.
 - Status sesi “Belum tercatat selesai” tidak menjamin sesi masih aktif.
 - Restore mengharuskan aplikasi berhenti; `--confirm-stopped` adalah pernyataan pengguna, bukan deteksi proses otomatis.
 - Backup hanya melindungi riwayat SQLite; konfigurasi/token tidak ikut. Retensi backup otomatis belum tersedia.

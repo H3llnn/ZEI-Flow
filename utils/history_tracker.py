@@ -286,7 +286,19 @@ def get_analytics_data(start_date=None, end_date=None):
         })
         
     cash_history = []
-    c.execute('SELECT timestamp, amount FROM cash_history ORDER BY id ASC')
+    cash_query = 'SELECT timestamp, amount FROM cash_history'
+    cash_filters = []
+    cash_params = []
+    # track_cash stores local wall time as YYYY-MM-DD HH:MM:SS, without a timezone.
+    if start_date:
+        cash_filters.append('substr(timestamp, 1, 10) >= ?')
+        cash_params.append(start_date)
+    if end_date:
+        cash_filters.append('substr(timestamp, 1, 10) <= ?')
+        cash_params.append(end_date)
+    if cash_filters:
+        cash_query += ' WHERE ' + ' AND '.join(cash_filters)
+    c.execute(cash_query + ' ORDER BY id ASC', cash_params)
     for row in c.fetchall():
         cash_history.append({"timestamp": row[0], "amount": row[1]})
         
