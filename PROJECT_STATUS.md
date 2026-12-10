@@ -22,7 +22,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 | Tes Python | 34 tes lokal lulus; [CI baseline sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992), dua job, 19 detik | Runtime bot, setup aplikasi penuh |
 | Dashboard | Flask, endpoint, template, JS/CSS dan Chart.js asli dengan SQLite/config sintetis; login/logout, Overview/History, navigasi; desktop dan mobile 320/390 px | Operasi akun nyata, perubahan konfigurasi pengguna, seluruh fitur setiap halaman |
 | Windows installer | Lima skenario clone/update/backup/kegagalan dengan setup stub dan Git lokal | Setup aplikasi sebenarnya, auto-install Python/Git |
-| Dependency Windows | Venv baru Python3.13.17: requirements aplikasi + numpy/Pillow/onnxruntime, pip check, 13 import, 34 tes lulus setelah pin Werkzeug2.3.8 | Python3.10, setup interaktif dan fitur dependency saat dipakai aplikasi |
+| Dependency Windows | Venv baru Python3.13.17 dan3.10.11: requirements aplikasi + numpy/Pillow/onnxruntime, pip check, 13 import, 34 tes masing-masing lulus dengan Werkzeug2.3.8 | Fitur dependency saat dipakai aplikasi, full setup dan installer Python resmi |
 | Setup login | Tujuh skenario metode setup/Rich Prompt asli pada konfigurasi sementara; termasuk terminal Windows, password tidak echo, validasi dan setup ulang tanpa perubahan | Konfigurasi pengguna sebenarnya, Ctrl+C, full setup aplikasi |
 | Shell installer | `bash -n` dan pemeriksaan gate backup | Instalasi Termux dan notifikasi perangkat |
 | Source | Fork dengan atribusi dan lisensi upstream dipertahankan; audit statis fungsi/path | Implementasi independen atau jaminan kesetaraan runtime terhadap upstream |
@@ -31,7 +31,8 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 
 - [ ] Menyamakan tampilan halaman lain; desain Profiles dan preferensi tampilan baru masih tersedia di demo terpisah.
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
-- [ ] Memverifikasi setup Windows penuh dan dependency aplikasi pada Python3.10.
+- [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
+- [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
 - [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
 - [ ] Menetapkan prosedur rilis; versi masih `0.1.0-dev`, tanpa feed update ZeiFlow.
