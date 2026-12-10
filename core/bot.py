@@ -611,7 +611,7 @@ class ZeiFlowBot(commands.Bot):
 
     def check_version(self):
         # ZeiFlow has no published update feed yet; do not query upstream releases.
-        self.log("SYS", "ZeiFlow 0.1.0-dev — update checking is not configured.")
+        self.log("SYS", "ZeiFlow 0.1.0-rc.1 — update checking is not configured.")
 
     async def run_bot(self):
         self.check_version()

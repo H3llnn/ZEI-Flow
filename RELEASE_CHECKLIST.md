@@ -15,10 +15,10 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: b
 
 ## Keputusan wajib sebelum memilih kandidat
 
-- [ ] Tetapkan cakupan fitur dan platform yang akan dinyatakan didukung. Jangan mengklaim runtime akun/bot atau layanan pihak ketiga teruji; belum ada bukti pengujian tersebut.
-- [ ] Putuskan apakah Android/Termux masuk rilis ini. Jika tidak, nyatakan belum didukung/eksperimental pada catatan rilis, bukan menandai pengujiannya selesai.
-- [ ] Putuskan dukungan auto-install Python/Git: verifikasi pada lingkungan bersih, atau tetapkan prasyarat pemasangan manual dan sesuaikan prosedur sebelum rilis. Jangan mengubah installer tanpa persetujuan lingkup.
-- [ ] Tentukan nomor versi, jenis rilis (misalnya prerelease), serta commit kandidat. Versi saat ini masih `0.1.0-dev`.
+- [x] Pengguna memilih kandidat Windows untuk setup-only/dashboard/SQLite/backup; runtime akun dan layanan pihak ketiga belum terverifikasi dan tidak diklaim siap produksi.
+- [x] Android/Termux nyata ditunda pengguna dan tidak dinyatakan didukung kandidat; bukan pengujian yang lulus.
+- [x] Python/Git menjadi prasyarat manual. Panduan kandidat tidak memakai auto-install atau --quick; kode installer lama masih tersedia dengan batas yang dijelaskan.
+- [x] Nomor kandidat dipilih pengguna: v0.1.0-rc.1. Hash source persis akan dicatat pada laporan artefak; belum membuat tag.
 
 ## Pengujian yang masih terbuka
 

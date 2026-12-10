@@ -45,7 +45,7 @@ Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dar
 - [x] Memverifikasi engine `run_full_setup()` dengan dependency terpasang: normal, ulang, dan bootstrap paksa lulus pada fixture Python3.10.11 tanpa akun/koneksi Discord. Ini belum mencakup entry point installer lengkap atau auto-install saat dependency tidak ada.
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
 - [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
-- [ ] Menetapkan prosedur rilis; versi masih `0.1.0-dev`, tanpa feed update ZeiFlow.
+- [x] Cakupan kandidat disetujui: v0.1.0-rc.1, Windows dengan Python/Git manual; Termux dan runtime akun belum terverifikasi. Uji perangkat nyata ditunda pengguna. Panduan dan catatan kandidat tersedia; belum menerbitkan tag/Release.
 - [x] Menyusun checklist kandidat, bukti pengujian, cakupan dukungan, pengemasan dan persetujuan publikasi; pelaksanaan rilis belum dilakukan.
 
 Daftar ini mencatat pekerjaan tersisa, bukan persetujuan untuk menjalankan semuanya sekaligus. Lingkup berikutnya dipilih bersama pengguna.

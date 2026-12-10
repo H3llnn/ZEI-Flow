@@ -4,7 +4,7 @@
 
 Identitas visual dan perubahan fork oleh **Zeisss**.
 
-ZeiFlow merupakan fork dari NeuraSelf-UwU oleh Routo, dengan branding gelap–lavender, autentikasi dashboard lokal, Overview dan History dari SQLite, serta tool backup/pemulihan riwayat. Proyek masih dalam pengembangan (`0.1.0-dev`), bukan penulisan ulang independen.
+ZeiFlow merupakan fork dari NeuraSelf-UwU oleh Routo, dengan branding gelap–lavender, autentikasi dashboard lokal, Overview dan History dari SQLite, serta tool backup/pemulihan riwayat. Proyek masih dalam pengembangan (`0.1.0-rc.1`), bukan penulisan ulang independen.
 
 ## Asal source dan lisensi
 
@@ -23,6 +23,8 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 - Baseline kode `078663f`: 49 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48483665453). CI mencakup autentikasi, riwayat/backup, transport DNS/TLS, notifikasi Termux, exit code setup dan syntax installer shell; bukan pengujian bot atau browser otomatis.
 
 Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md). Syarat kandidat serta pekerjaan menuju rilis tersedia di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
+Kandidat `v0.1.0-rc.1` disiapkan untuk Windows dengan Python/Git manual. Mulai dari [WINDOWS_SETUP.md](WINDOWS_SETUP.md) dan baca [RELEASE_NOTES.md](RELEASE_NOTES.md). Termux dan runtime akun belum terverifikasi; pengujian perangkat nyata ditunda. Belum ada tag atau GitHub Release.
 
 Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi. Jangan commit token, API key, data akun pribadi, atau log sensitif.
 
@@ -65,7 +67,7 @@ Pengujian Windows terisolasi memakai `cmd.exe`, Git lokal, Python, SQLite, dan s
 
 Entry point lokal adalah `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Import/path hasil rename diperiksa secara statis; runtime bot dari entry point belum diverifikasi. Dashboard Flask sudah diuji terpisah dengan fixture lokal. Aset gambar historis yang tidak dipakai tidak ikut repository.
 
-Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-dev`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
+Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-rc.1`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
 
 ## Autentikasi dashboard lokal
 
