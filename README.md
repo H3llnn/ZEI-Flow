@@ -49,7 +49,7 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Status installer
 
-Uji installer dengan checkout sementara dan setup asli `--setup-only` sudah lulus untuk clone serta update dengan backup. Salinan batch uji mengubah target/repo dan flag `--quick` menjadi `--setup-only` agar tidak menjalankan akun/bot. **Temuan terbuka:** CLI mengabaikan hasil gagal `run_full_setup()`; fault injection pada mode `--setup-only` masih menghasilkan pesan sukses dan exit0. Jangan menganggap pesan selesai sebagai jaminan setup berhasil sampai propagasi kegagalan diperbaiki. Auto-install Python/Git dan alur `--quick` produksi belum diverifikasi.
+Uji installer dengan checkout sementara dan setup asli `--setup-only` sudah lulus untuk clone serta update dengan backup. Salinan batch uji mengubah target/repo dan flag `--quick` menjadi `--setup-only` agar tidak menjalankan akun/bot. Propagasi kegagalan sudah diperbaiki: setup awal gagal, quick setup gagal, atau quick setup tidak mendapatkan akun menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli membuktikan kegagalan engine diteruskan sampai batch tanpa pesan sukses, dengan auth tetap dan akun kosong. Auto-install Python/Git dan peluncuran bot pada alur `--quick` produksi belum diverifikasi.
 
 Engine `run_full_setup()` telah diuji pada fixture Python3.10.11 dengan dependency yang sudah terpasang: setup normal, setup ulang tanpa perubahan auth, dan bootstrap paksa semuanya lulus. Pemeriksaan bootstrap memakai salinan requirements asli. Tidak menjalankan akun Discord; hasil ini belum membuktikan seluruh entry point installer atau auto-install Python/Git/dependency yang belum tersedia.
 

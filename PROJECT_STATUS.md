@@ -40,7 +40,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 - [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
 - [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.
 - [x] Installer Windows pada checkout sementara dengan setup asli `--setup-only`: clone dan update+backup lulus tanpa token/bot; target/repo/flag hanya diarahkan pada salinan uji.
-- [ ] Memperbaiki propagasi kegagalan CLI setup: fault injection `run_full_setup=False` dengan `--setup-only` masih menghasilkan pesan sukses dan exit0. Temuan sudah direproduksi; belum diperbaiki.
+- [x] Memperbaiki propagasi kegagalan CLI setup: setup awal/quick gagal menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli memastikan exit1 dan tidak ada pesan sukses; akun tetap kosong.
 - [x] Memverifikasi engine `run_full_setup()` dengan dependency terpasang: normal, ulang, dan bootstrap paksa lulus pada fixture Python3.10.11 tanpa akun/koneksi Discord. Ini belum mencakup entry point installer lengkap atau auto-install saat dependency tidak ada.
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
 - [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.

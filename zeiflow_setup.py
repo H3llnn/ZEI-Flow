@@ -364,7 +364,7 @@ async def quick_start():
     ok = engine.run_full_setup()
     if not ok:
         console.print("[red]Setup failed. Please run without --quick to troubleshoot.[/red]")
-        return
+        return False
     accounts = engine.load_accounts()
     if not accounts:
         console.print("[yellow]No accounts found. Please add at least one account.[/yellow]")
@@ -372,13 +372,14 @@ async def quick_start():
         accounts = engine.load_accounts()
         if not accounts:
             console.print("[red]No accounts added. Cannot launch.[/red]")
-            return
+            return False
     proxies = engine.load_proxies()
     if not proxies:
         console.print("[yellow]No proxies found. You can run without proxies (direct connection).[/yellow]")
     console.print("[green]Launching ZeiFlow...[/green]")
     import zeiflow
     await zeiflow.main()
+    return True
 
 def main():
     parser = argparse.ArgumentParser(description="ZeiFlow Setup")
@@ -392,10 +393,12 @@ def main():
         subprocess.run([sys.executable, "-m", "pip", "install", "rich"], capture_output=True)
 
     if not engine.environment_healthy():
-        engine.run_full_setup(force_bootstrap=True)
+        if not engine.run_full_setup(force_bootstrap=True):
+            console.print("[red]Setup failed. Check data/setup.log before retrying.[/red]")
+            sys.exit(1)
 
     if args.quick:
-        asyncio.run(quick_start())
+        sys.exit(0 if asyncio.run(quick_start()) else 1)
     elif args.setup_only:
         console.print("[green]Setup completed.[/green]")
         sys.exit(0)
