@@ -17,7 +17,8 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 - Source sudah dipush ke repository private [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow).
 - Overview dan History dashboard login membaca SQLite lokal. Demo standalone tetap menggunakan data sintetis.
 - Dashboard Flask dan grafik asli telah diuji melalui browser dengan konfigurasi/SQLite sintetis terisolasi, termasuk mobile 320 dan 390 px. Pengujian ini tidak menggunakan akun Discord atau database pengguna.
-- Alur installer Windows telah diuji dengan setup stub; instalasi dependency dan setup aplikasi penuh belum diverifikasi. Termux belum diuji pada perangkat nyata.
+- Alur installer Windows telah diuji dengan setup stub; setup aplikasi penuh belum diverifikasi. Termux belum diuji pada perangkat nyata.
+- Instalasi dependency Windows terisolasi pada Python 3.13.17 sudah lulus: requirements aplikasi ditambah numpy/Pillow/onnxruntime dari setup, `pip check`, 13 import, dan 34 tes proyek. `Werkzeug==2.3.8` dipin agar selaras dengan Flask 2.3.0 dan environment CI. Setup aplikasi penuh tetap belum diverifikasi.
 - Baseline kode `0d9ba24`: 34 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992). CI mencakup tes autentikasi, kompatibilitas/backup riwayat, dan syntax installer shell; bukan pengujian bot atau browser otomatis.
 
 Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md).
@@ -36,7 +37,7 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Sebelum rilis
 
-- Verifikasi instalasi dependency dan setup Windows penuh dari lingkungan bersih.
+- Verifikasi setup Windows penuh dan dependency pada Python 3.10; instalasi dependency terisolasi Python 3.13.17 sudah lulus.
 - Verifikasi instalasi serta notifikasi Termux pada perangkat nyata.
 - Tinjau konfigurasi lokal dan verifikasi setup login interaktif dengan kredensial baru. Auth legacy plaintext harus diganti melalui setup.
 - Tetapkan prosedur rilis; jangan menganggap tes dashboard terisolasi sebagai bukti runtime bot berjalan.
@@ -45,7 +46,7 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 `install_zeiflow.bat` dan `install_zeiflow.sh` menunjuk `H3llnn/ZEI-Flow` dan memakai backup riwayat sebelum `git pull --ff-only`. Installer Windows mempertahankan folder non-Git yang sudah ada.
 
-Pengujian Windows terisolasi memakai `cmd.exe`, Git lokal, Python, SQLite, dan setup stub: clone baru, update dengan backup, pembatalan saat database rusak, perlindungan folder non-Git, serta propagasi kegagalan setup semuanya lulus. Ini belum membuktikan instalasi dependency, auto-install Python/Git, atau setup aplikasi penuh. Installer shell diperiksa dengan `bash -n`; eksekusi Termux belum diuji. Dokumentasi upstream disimpan untuk riwayat.
+Pengujian Windows terisolasi memakai `cmd.exe`, Git lokal, Python, SQLite, dan setup stub: clone baru, update dengan backup, pembatalan saat database rusak, perlindungan folder non-Git, serta propagasi kegagalan setup semuanya lulus. Instalasi dependency diuji terpisah pada venv Python3.13.17; auto-install Python/Git dan setup aplikasi penuh belum dibuktikan. Installer shell diperiksa dengan `bash -n`; eksekusi Termux belum diuji. Dokumentasi upstream disimpan untuk riwayat.
 
 ## Nama entry point
 
