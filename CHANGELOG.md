@@ -30,3 +30,8 @@
 - Hentikan startup bila database lama dan baru sama-sama ada; tidak menggabungkan atau menghapus file.
 
 - Path riwayat diikat ke folder proyek, termasuk history.json lama; tes memakai folder peluncuran berbeda.
+
+## Backup riwayat lokal
+
+- CLI backup/restore SQLite dengan snapshot konsisten, validasi schema/integritas, dan backup pengaman sebelum restore.
+- Restore meminta --confirm-stopped. Folder backups dikecualikan dari Git.

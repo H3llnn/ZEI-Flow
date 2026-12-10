@@ -74,3 +74,25 @@ Jika hanya `data/neura_history.db` yang tersedia, ZeiFlow tetap memakai database
 Jika kedua database tersedia, startup dihentikan sebelum inisialisasi database. Cadangkan keduanya dan tentukan riwayat yang ingin dipakai sebelum melanjutkan. Tidak ada penggabungan otomatis; pemeriksaan ini tidak membuktikan file database sehat atau kompatibel dengan perubahan schema lain.
 
 Path riwayat SQLite dan `history.json` lama kini dihitung dari folder proyek (`data/`), bukan current working directory. Menjalankan entry point dari folder lain tidak mengubah lokasi riwayat.
+
+## Backup dan pemulihan riwayat lokal
+
+Tool `history_backup.py` hanya memakai Python standard library dan tidak menjalankan bot. Tentukan file SQLite yang benar secara eksplisit; untuk instalasi lama gunakan `data/neura_history.db`.
+
+Dari folder proyek, buat backup konsisten:
+
+```shell
+python history_backup.py backup data/zeiflow_history.db
+```
+
+Hasil disimpan sebagai file unik di `backups/`, disertai hasil validasi dan jumlah baris. Folder ini tidak ikut Git. `--output-dir` dapat menentukan lokasi backup lain. Backup menggunakan SQLite Backup API untuk menyertakan data WAL yang sudah committed; transaksi yang belum committed tidak disertakan.
+
+Untuk restore, **hentikan seluruh proses ZeiFlow yang memakai database itu dahulu**. Restore mengganti isi database tujuan. Flag berikut merupakan pernyataan pengguna bahwa aplikasi sudah berhenti, bukan deteksi otomatis:
+
+```shell
+python history_backup.py restore backups/NAMA-BACKUP.sqlite3 data/zeiflow_history.db --confirm-stopped
+```
+
+Tool memvalidasi integritas dan kolom tabel backup, menyiapkan snapshot, serta membuat backup pengaman database tujuan yang sudah ada sebelum restore. Output menampilkan path backup pengaman. Jika terjadi kegagalan, simpan file backup pengaman untuk pemulihan; jangan langsung menjalankan ulang aplikasi tanpa memeriksa hasilnya.
+
+Batasan: backup harus berupa SQLite riwayat yang kompatibel, bukan ekspor JSON. Database tujuan yang sudah ada juga harus dapat dibaca dan dibackup; tool menolak menimpa database rusak yang tidak bisa dicadangkan. Restore ke path baru dapat digunakan tanpa menimpa file yang rusak. Backup otomatis/retensi belum diterapkan.

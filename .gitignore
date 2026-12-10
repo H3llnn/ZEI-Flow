@@ -140,3 +140,6 @@ Desktop.ini
 
 # Private per-account settings
 /config/settings_*.json
+
+# Local history backups
+/backups/
