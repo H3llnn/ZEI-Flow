@@ -39,7 +39,7 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 - Verifikasi setup Windows penuh dan dependency pada Python 3.10; instalasi dependency terisolasi Python 3.13.17 sudah lulus.
 - Verifikasi instalasi serta notifikasi Termux pada perangkat nyata.
-- Tinjau konfigurasi lokal dan verifikasi setup login interaktif dengan kredensial baru. Auth legacy plaintext harus diganti melalui setup.
+- Tinjau konfigurasi lokal dan buat kredensial pengguna baru. Setup login sudah diuji pada konfigurasi sementara dengan prompt/terminal asli; auth legacy plaintext harus diganti melalui setup.
 - Tetapkan prosedur rilis; jangan menganggap tes dashboard terisolasi sebagai bukti runtime bot berjalan.
 
 ## Status installer
@@ -59,6 +59,8 @@ Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed ril
 Dashboard terikat pada `127.0.0.1:8000`. Setup pertama meminta username, password minimal 12 karakter, dan konfirmasi password. Password disimpan sebagai PBKDF2-SHA256 (600.000 iterasi) dengan salt acak; session secret 32 byte dibuat secara acak dan disimpan lokal bersama konfigurasi auth.
 
 Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup untuk membuat kredensial baru; konfigurasi valid tidak ditimpa saat setup ulang. File `auth.example.json` yang kosong bukan kredensial siap pakai. Jangan membagikan `config/auth.json`.
+
+Verifikasi setup login terisolasi pada Windows Python3.13.17: tujuh skenario lulus, mencakup kredensial baru, setup ulang tanpa perubahan, password pendek, konfirmasi tidak cocok, penggantian auth legacy, input EOF, dan terminal asli dengan password tidak terlihat pada output. Pengujian menggunakan konfigurasi sementara, tanpa token atau koneksi Discord; bukan verifikasi seluruh setup aplikasi.
 
 Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
 
