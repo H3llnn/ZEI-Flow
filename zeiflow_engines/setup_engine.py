@@ -42,7 +42,7 @@ try:
     from rich.prompt import Confirm, Prompt
     from rich.table import Table
 except ImportError:
-    subprocess.run([sys.executable, "-m", "pip", "install", "rich"], capture_output=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "rich==14.2.0"], capture_output=True)
     from rich.console import Console
     from rich.panel import Panel
     from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeRemainingColumn
@@ -244,6 +244,22 @@ class ZeiFlowSetupEngine:
         except PackageNotFoundError:
             return False
 
+    def _package_version_ok(self, name, requirement):
+        if "==" not in requirement:
+            return True
+        expected = requirement.split("==", 1)[1].strip()
+        try:
+            return version(name) == expected
+        except PackageNotFoundError:
+            return False
+
+    def _pins_satisfied(self):
+        mismatches = [name for name, requirement in self._read_requirements()
+                      if not self._package_version_ok(name, requirement)]
+        if mismatches:
+            self._console_log("warn", f"dependency version pins not satisfied: {', '.join(mismatches)}")
+        return not mismatches
+
     def _package_import_ok(self, name):
         import_map = {
             "flask": "flask",
@@ -298,7 +314,8 @@ class ZeiFlowSetupEngine:
         to_install = []
 
         for name, full in needed:
-            import_ok = self._package_import_ok(name)
+            version_ok = self._package_version_ok(name, full)
+            import_ok = self._package_import_ok(name) if version_ok else False
             if import_ok is True:
                 self._console_log("ok", f"{name} found")
                 continue
@@ -367,7 +384,7 @@ class ZeiFlowSetupEngine:
                 if not self._install_discord_self():
                     return False
             return False
-        return True
+        return self._pins_satisfied()
 
     def verify_imports(self):
         modules = ["discord", "flask", "rich", "aiohttp", "aiohttp_socks", "requests", "numpy", "PIL", "nopecha"]
@@ -413,7 +430,7 @@ class ZeiFlowSetupEngine:
         return True
 
     def environment_healthy(self):
-        return bool(load_auth(os.path.join(state.CONFIG_DIR, "auth.json"))) and self.check_python() and self.verify_imports()
+        return bool(load_auth(os.path.join(state.CONFIG_DIR, "auth.json"))) and self.check_python() and self._pins_satisfied() and self.verify_imports()
 
     def load_accounts(self):
         return proxy_manager.load_accounts()

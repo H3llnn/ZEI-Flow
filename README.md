@@ -49,7 +49,9 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Status installer
 
-**Temuan bootstrap dari venv kosong:** setup-only berhasil exit0, pip check, 13 import dan 49 tes lulus pada Python3.10.11, tetapi bootstrap mempertahankan rich15.0.0 dan aiohttp3.14.5 meskipun requirements mem-pin14.2.0 dan3.12.15. Pemeriksaan paket saat ini melewati versi yang sudah bisa diimport tanpa memeriksa pin. Kesesuaian versi bootstrap belum terverifikasi sebagai lulus; perbaikannya masih terbuka.
+Bootstrap kini memeriksa pin `==` dari requirements sebelum melewati paket yang sudah tersedia, memasang ulang versi yang salah, dan memvalidasi pin setelah pemasangan. Instalasi awal rich juga memakai pin14.2.0. Paket tanpa pin tetap mengikuti ketentuan upstream; ini bukan lockfile seluruh dependency transitif. Setelah mengubah dependency, mulai ulang aplikasi agar modul yang telah dimuat memakai instalasi baru.
+
+Uji ulang setup-only asli dari venv kosong Windows Python3.10.11: exit0, seluruh9pin cocok (termasuk rich14.2.0 dan aiohttp3.12.15), pip check, 13 import dan 57 tes lulus. Setup ulang tidak memasang paket lagi, auth tetap identik, dan accounts kosong. Kegagalan pip atau pin akhir yang tetap salah diuji melalui tes regresi dan menghasilkan kegagalan bootstrap. Tidak menjalankan token atau bot.
 
 Uji installer dengan checkout sementara dan setup asli `--setup-only` sudah lulus untuk clone serta update dengan backup. Salinan batch uji mengubah target/repo dan flag `--quick` menjadi `--setup-only` agar tidak menjalankan akun/bot. Propagasi kegagalan sudah diperbaiki: setup awal gagal, quick setup gagal, atau quick setup tidak mendapatkan akun menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli membuktikan kegagalan engine diteruskan sampai batch tanpa pesan sukses, dengan auth tetap dan akun kosong. Auto-install Python/Git dan peluncuran bot pada alur `--quick` produksi belum diverifikasi.
 

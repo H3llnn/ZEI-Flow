@@ -1,6 +1,6 @@
 # Status ZeiFlow
 
-Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`; 49 tes lokal lulus dan CI Python3.10/3.13 sukses. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dari venv kosong dengan seluruh pin versi terpenuhi. CI terakhir yang diperiksa: `078663f`, Python3.10/3.13 sukses. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Selesai
 
@@ -39,7 +39,7 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`; 49 tes loka
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
 - [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
 - [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.
-- [ ] Memperbaiki bootstrap yang melewati pin versi: uji venv kosong Python3.10.11 selesai exit0, pip check/13 import/49 tes lulus, tetapi rich15.0.0 dan aiohttp3.14.5 berbeda dari pin14.2.0/3.12.15. Penerimaan bootstrap belum terpenuhi.
+- [x] Menegakkan pin versi bootstrap: venv kosong Python3.10.11 selesai exit0, seluruh9pin cocok (rich14.2.0/aiohttp3.12.15), pip check/13 import/57 tes lulus; setup ulang mempertahankan auth dan akun kosong.
 - [x] Installer Windows pada checkout sementara dengan setup asli `--setup-only`: clone dan update+backup lulus tanpa token/bot; target/repo/flag hanya diarahkan pada salinan uji.
 - [x] Memperbaiki propagasi kegagalan CLI setup: setup awal/quick gagal menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli memastikan exit1 dan tidak ada pesan sukses; akun tetap kosong.
 - [x] Memverifikasi engine `run_full_setup()` dengan dependency terpasang: normal, ulang, dan bootstrap paksa lulus pada fixture Python3.10.11 tanpa akun/koneksi Discord. Ini belum mencakup entry point installer lengkap atau auto-install saat dependency tidak ada.

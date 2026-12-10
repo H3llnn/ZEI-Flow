@@ -390,7 +390,7 @@ def main():
     try:
         import rich
     except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "rich"], capture_output=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "rich==14.2.0"], capture_output=True)
 
     if not engine.environment_healthy():
         if not engine.run_full_setup(force_bootstrap=True):

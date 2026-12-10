@@ -11,6 +11,7 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: b
 - [x] Batch Windows dengan setup asli lulus untuk clone dan update+backup pada checkout sementara; auth tetap, accounts kosong. Salinan batch memakai target/repo lokal dan `--setup-only`, bukan peluncuran `--quick`.
 - [x] Kegagalan setup diteruskan sebagai exit1 dari CLI hingga batch; sukses setup-only tetap exit0. Diuji dengan fault injection dan tanpa akun/bot.
 - [x] Perbaikan shell Termux dan DNS/TLS memiliki tes regresi; tidak ada `os.system()` pada notifikasi, override resolver/IP tetap, atau `verify=False` pada kode aplikasi yang diaudit.
+- [x] Bootstrap CLI asli dari venv kosong Python3.10.11 lulus setelah penegakan pin: seluruh9pin cocok, pip check/13 import/57 tes lulus; setup ulang menjaga auth dan akun kosong. CI untuk perubahan penegakan pin belum diperiksa.
 
 ## Keputusan wajib sebelum memilih kandidat
 
@@ -21,7 +22,7 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: b
 
 ## Pengujian yang masih terbuka
 
-Temuan terbaru: uji setup-only asli dari venv kosong Python3.10.11 selesai exit0; pip check, 13 import dan 49 tes lulus. Namun pin rich14.2.0/aiohttp3.12.15 tidak dipenuhi (terpasang15.0.0/3.14.5). Item bootstrap tetap terbuka sampai penegakan pin diperbaiki dan instalasi ulang lulus; exit0 saja tidak cukup.
+Temuan versi rich/aiohttp yang sebelumnya meleset sudah diperbaiki dan diuji ulang dari venv kosong. Bukti bootstrap ini memakai CLI asli `--setup-only`; alur installer produksi dan auto-install Python/Git tetap dibedakan. Exit0 saja tidak cukup: periksa pin, import dan tes.
 
 | Pekerjaan | Kriteria selesai | Bukti yang disimpan |
 | --- | --- | --- |
