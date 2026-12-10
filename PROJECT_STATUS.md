@@ -29,7 +29,8 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 
 ## Pekerjaan yang masih terbuka
 
-- [ ] Menyamakan tampilan halaman lain; desain Profiles dan preferensi tampilan baru masih tersedia di demo terpisah.
+- [ ] Menyamakan tampilan halaman lain; desain Profiles baru masih tersedia di demo terpisah.
+- [x] Mengintegrasikan preferensi teks Standar/Besar dan kartu Lega/Ringkas ke dashboard utama, disimpan lokal di browser dengan simpan/reset.
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
 - [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
 - [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.

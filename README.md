@@ -76,6 +76,12 @@ python -m unittest discover -s tests -v
 
 Workflow `Dashboard auth` menjalankan seluruh tes Python di `tests/` pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot atau uji browser. Hasil terbaru tersedia pada [Actions](https://github.com/H3llnn/ZEI-Flow/actions).
 
+## Preferensi tampilan dashboard
+
+Pada dashboard login, buka **Tampilan** untuk memilih teks **Standar/Besar** dan kartu **Lega/Ringkas**, lalu tekan **Simpan tampilan**. Kepadatan mengatur kartu Overview, kartu statistik, dan timeline History. **Reset ke default** menghapus hanya preferensi dashboard.
+
+Preferensi disimpan pada localStorage dengan key `zeiflow.dashboard.appearance.v1`, berlaku untuk browser/origin yang sama dan digunakan bersama oleh pengguna browser tersebut. Preferensi demo memakai key terpisah. Pengaturan ini tidak dikirim ke backend atau disimpan ke konfigurasi akun. Jika storage ditolak, tampilan berlaku selama sesi; JSON rusak memakai default. Warna gelap–lavender tetap.
+
 ## Demo frontend tanpa backend
 
 Buka `demo/index.html` langsung di browser setelah clone. Demo memuat Overview, Profiles dengan pencarian/filter, serta Settings tampilan lokal (ukuran teks dan kepadatan kartu). Preferensi tampilan disimpan di localStorage browser dan bisa di-reset; jika penyimpanan diblokir, perubahan hanya berlaku selama sesi. Seluruh profil dan statistik adalah data contoh; demo tidak menggunakan token, menyimpan kredensial, atau menghubungi backend.

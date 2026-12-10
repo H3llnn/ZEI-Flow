@@ -1,0 +1,23 @@
+.zf-appearance-form { max-width: 650px; }
+.zf-appearance-form label { display: grid; gap: 8px; margin: 20px 0; }
+.zf-appearance-form select { width: 100%; min-height: 44px; padding: 10px; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.zf-appearance-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.zf-appearance-actions button { min-height: 44px; }
+html[data-text-size="large"] { font-size: 18px; }
+html[data-text-size="large"] body { font-size: 1rem; }
+html[data-text-size="large"] .zf-card > span,
+html[data-text-size="large"] .zf-list li,
+html[data-text-size="large"] .zf-heading p:not(.zf-eyebrow),
+html[data-text-size="large"] #overview-status,
+html[data-text-size="large"] .nav-item { font-size: 1rem; }
+html[data-text-size="large"] .zf-card small,
+html[data-text-size="large"] .zf-panel-heading > span { font-size: .85rem; }
+html[data-text-size="large"] .zf-card h2 { font-size: 1.15rem; }
+html[data-text-size="large"] .zf-card strong { font-size: 2rem; }
+html[data-density="compact"] .zf-card { padding: 12px; }
+html[data-density="compact"] .kpi-card { padding: 12px; gap: 12px; }
+html[data-density="compact"] .history-timeline li { padding: 12px; gap: 10px; }
+html[data-density="compact"] .zf-metrics,
+html[data-density="compact"] .zf-panels,
+html[data-density="compact"] .zf-side-panels { gap: 10px; }
+html[data-density="compact"] .zf-list li { padding-top: 8px; padding-bottom: 8px; }

@@ -37,6 +37,8 @@
     <link rel="stylesheet" href="/static/css/pages/history.css?v=2.4.0.1">
     <link rel="stylesheet" href="/static/css/responsive.css?v=2.4.0.1">
     <link rel="stylesheet" href="/static/css/zeiflow-brand.css?v=1">
+    <link rel="stylesheet" href="/static/css/appearance.css">
+    <script src="/static/js/appearance.js"></script>
 </head>
 
 <body>
@@ -106,6 +108,7 @@
                         style="--icon: url('/static/assets/zeiflow_icons/clock-rotate-left.svg');"></span> History</a>
                 <a class="nav-item" href="#logs" onclick="event.preventDefault(); nav('logs', this)"><span class="icon-svg"
                         style="--icon: url('/static/assets/zeiflow_icons/terminal.svg');"></span> Terminal</a>
+                <a class="nav-item" href="#appearance" onclick="event.preventDefault(); nav('appearance', this)"><span aria-hidden="true">⚙</span> Tampilan</a>
                 <a class="nav-item" onclick="location.href='/logout'" style="color: #ff4444 !important;"><span
                         class="icon-svg" style="--icon: url('/static/assets/zeiflow_icons/logout.svg');"></span>
                     Logout</a>
@@ -121,6 +124,17 @@
         </aside>
 
         <main class="content-area">
+            <section id="appearance" class="view" aria-labelledby="appearance-title">
+                <header class="zf-heading"><div><p class="zf-eyebrow">MAKE IT YOURS</p><h1 id="appearance-title">Tampilan</h1><p>Preferensi lokal untuk dashboard pada browser ini.</p></div></header>
+                <form id="appearance-form" class="zf-card zf-appearance-form">
+                    <h2>Preferensi tampilan</h2>
+                    <label for="appearance-text-size">Ukuran teks<select id="appearance-text-size" name="textSize"><option value="standard">Standar</option><option value="large">Besar</option></select></label>
+                    <label for="appearance-density">Kepadatan kartu<select id="appearance-density" name="density"><option value="comfortable">Lega</option><option value="compact">Ringkas</option></select></label>
+                    <p>Kepadatan mengatur kartu Overview, kartu statistik, dan timeline History. Warna gelap–lavender tetap mengikuti ZeiFlow.</p>
+                    <div class="zf-appearance-actions"><button class="btn-control" type="submit">Simpan tampilan</button><button class="btn-control" id="reset-appearance" type="button">Reset ke default</button></div>
+                    <p id="appearance-feedback" role="status" aria-live="polite">Disimpan di browser ini, bukan konfigurasi akun. Pengguna browser yang sama berbagi preferensi ini.</p>
+                </form>
+            </section>
             <section id="overview" class="view active-view zf-overview" aria-labelledby="overview-title">
                 <header class="zf-heading"><div><p class="zf-eyebrow">YOUR WORKSPACE AT A GLANCE</p><h1 id="overview-title">Overview</h1><p>Statistik seluruh waktu dari database lokal.</p></div><button class="btn-control" type="button" onclick="loadOverview()">Refresh Overview</button></header>
                 <p id="overview-status" role="status" aria-live="polite">Memuat statistik lokal…</p>
