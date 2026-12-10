@@ -179,6 +179,11 @@ if [ -d "$INSTALL_DIR" ]; then
     if [ -d "$INSTALL_DIR/.git" ]; then
         info "Updating existing installation"
         cd "$INSTALL_DIR"
+        if [ -f "history_backup.py" ]; then
+            "$PY_CMD" history_backup.py before-update || fail "History backup failed; update cancelled"
+        elif [ -e "data/zeiflow_history.db" ] || [ -e "data/neura_history.db" ]; then
+            fail "Backup helper missing. Back up history manually before updating."
+        fi
         git pull --ff-only || fail "Update failed"
     else
         fail "Installation directory exists but is not a ZeiFlow repository"

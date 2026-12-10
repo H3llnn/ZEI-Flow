@@ -81,6 +81,18 @@ def restore_database(backup, destination, output_dir=DEFAULT_BACKUP_DIR, *, conf
     return safety
 
 
+def backup_before_update(project_dir=Path(__file__).resolve().parent):
+    project_dir = Path(project_dir).resolve()
+    current = project_dir / "data/zeiflow_history.db"
+    legacy = project_dir / "data/neura_history.db"
+    if current.exists() and legacy.exists():
+        raise ValueError("Both history databases exist; resolve the conflict before updating")
+    source = current if current.exists() else legacy
+    if not source.exists():
+        return None
+    return backup_database(source, project_dir / "backups")
+
+
 def main():
     parser = argparse.ArgumentParser(description="ZeiFlow local history backup and restore")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -92,9 +104,13 @@ def main():
     restore.add_argument("database", type=Path)
     restore.add_argument("--output-dir", type=Path, default=DEFAULT_BACKUP_DIR)
     restore.add_argument("--confirm-stopped", action="store_true")
+    commands.add_parser("before-update", help="Back up existing project history before updating; skip if absent")
     args = parser.parse_args()
     try:
-        if args.command == "backup":
+        if args.command == "before-update":
+            result = backup_before_update()
+            print(json.dumps({"backup": str(result) if result else None, "skipped": result is None}, indent=2))
+        elif args.command == "backup":
             result = backup_database(args.database, args.output_dir)
             print(json.dumps({"backup": str(result), "rows": inspect_database(result)}, indent=2))
         else:

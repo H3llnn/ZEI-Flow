@@ -35,3 +35,5 @@
 
 - CLI backup/restore SQLite dengan snapshot konsisten, validasi schema/integritas, dan backup pengaman sebelum restore.
 - Restore meminta --confirm-stopped. Folder backups dikecualikan dari Git.
+
+- Installer membuat backup riwayat sebelum git pull; update berhenti bila backup gagal atau database berkonflik. Tanpa database, backup dilewati.

@@ -95,4 +95,17 @@ python history_backup.py restore backups/NAMA-BACKUP.sqlite3 data/zeiflow_histor
 
 Tool memvalidasi integritas dan kolom tabel backup, menyiapkan snapshot, serta membuat backup pengaman database tujuan yang sudah ada sebelum restore. Output menampilkan path backup pengaman. Jika terjadi kegagalan, simpan file backup pengaman untuk pemulihan; jangan langsung menjalankan ulang aplikasi tanpa memeriksa hasilnya.
 
-Batasan: backup harus berupa SQLite riwayat yang kompatibel, bukan ekspor JSON. Database tujuan yang sudah ada juga harus dapat dibaca dan dibackup; tool menolak menimpa database rusak yang tidak bisa dicadangkan. Restore ke path baru dapat digunakan tanpa menimpa file yang rusak. Backup otomatis/retensi belum diterapkan.
+Batasan: backup harus berupa SQLite riwayat yang kompatibel, bukan ekspor JSON. Database tujuan yang sudah ada juga harus dapat dibaca dan dibackup; tool menolak menimpa database rusak yang tidak bisa dicadangkan. Restore ke path baru dapat digunakan tanpa menimpa file yang rusak. Backup otomatis sebelum update melalui installer tersedia; retensi/penghapusan backup otomatis belum diterapkan.
+
+### Backup sebelum update melalui installer
+
+Pada instalasi yang sudah ada, `install_zeiflow.bat` dan `install_zeiflow.sh` menjalankan `python history_backup.py before-update` sebelum `git pull --ff-only`.
+
+- Database yang tersedia dicadangkan ke `backups/` menggunakan nama unik.
+- Tanpa database riwayat, langkah ini dilewati tanpa membuat database baru.
+- Backup gagal, database rusak/tidak cocok, atau dua nama database berkonflik: update dibatalkan.
+- Checkout lama yang belum memiliki helper atau belum mendukung `before-update` tidak akan diperbarui otomatis jika gate gagal. Lakukan backup manual dengan tool terbaru terlebih dahulu, lalu update source secara manual; jangan menghapus database untuk melewati pemeriksaan.
+- Backup ini hanya melindungi riwayat SQLite, bukan token atau konfigurasi akun. File backup lama tidak dihapus otomatis.
+- `git pull` yang dijalankan langsung di luar installer tidak melewati gate backup ini.
+
+Tool backup manual sudah diperiksa dengan SQLite WAL aktif. Instalasi/update penuh pada Windows dan perangkat Termux belum diuji.

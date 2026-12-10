@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from history_backup import backup_database, inspect_database, restore_database, copy_database
+from history_backup import backup_database, inspect_database, restore_database, copy_database, backup_before_update
 
 
 class HistoryBackupTests(unittest.TestCase):
@@ -138,6 +138,51 @@ class HistoryBackupTests(unittest.TestCase):
         self.assertEqual(restored.returncode, 0, restored.stderr)
         self.assertEqual(json.loads(restored.stdout)["rows"]["cash_history"], 1)
         self.assertEqual(self.amount(self.destination), [(17,)])
+
+    def test_before_update_without_history_skips_without_creating_files(self):
+        self.assertIsNone(backup_before_update(self.root))
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_before_update_backs_up_current_history(self):
+        database = self.root / "data/zeiflow_history.db"
+        database.parent.mkdir()
+        self.seed(database, 17)
+        snapshot = backup_before_update(self.root)
+        self.assertEqual(self.amount(snapshot), [(17,)])
+        self.assertEqual(self.amount(database), [(17,)])
+
+    def test_before_update_backs_up_legacy_history(self):
+        database = self.root / "data/neura_history.db"
+        database.parent.mkdir()
+        self.seed(database, 23)
+        snapshot = backup_before_update(self.root)
+        self.assertEqual(self.amount(snapshot), [(23,)])
+        self.assertFalse((database.parent / "zeiflow_history.db").exists())
+
+    def test_before_update_conflict_stops_without_backup(self):
+        data = self.root / "data"
+        data.mkdir()
+        self.seed(data / "zeiflow_history.db", 17)
+        self.seed(data / "neura_history.db", 23)
+        with self.assertRaisesRegex(ValueError, "Both history"):
+            backup_before_update(self.root)
+        self.assertFalse(self.backups.exists())
+
+    def test_before_update_corrupt_history_fails(self):
+        data = self.root / "data"
+        data.mkdir()
+        database = data / "zeiflow_history.db"
+        database.write_bytes(b"corrupt test database")
+        with self.assertRaises(sqlite3.DatabaseError):
+            backup_before_update(self.root)
+        self.assertEqual(database.read_bytes(), b"corrupt test database")
+
+    def test_installer_backup_gate_precedes_git_pull(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ["install_zeiflow.bat", "install_zeiflow.sh"]:
+            script = (root / name).read_text(encoding="utf-8")
+            self.assertLess(script.index("history_backup.py before-update"), script.index("git pull --ff-only"))
+            self.assertIn("Backup helper missing", script)
 
 
 if __name__ == "__main__":

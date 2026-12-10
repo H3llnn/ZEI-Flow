@@ -106,6 +106,28 @@ if exist "%INSTALL_DIR%\.git" (
     echo  [#] Updating existing installation...
 
     pushd "%INSTALL_DIR%"
+    if exist "history_backup.py" (
+        %PY_CMD% history_backup.py before-update
+        if errorlevel 1 (
+            popd
+            echo  [X] History backup failed. Update cancelled.
+            pause
+            exit /b 1
+        )
+    ) else (
+        if exist "data\zeiflow_history.db" (
+            popd
+            echo  [X] Backup helper missing. Back up history manually before updating.
+            pause
+            exit /b 1
+        )
+        if exist "data\neura_history.db" (
+            popd
+            echo  [X] Backup helper missing. Back up legacy history manually before updating.
+            pause
+            exit /b 1
+        )
+    )
     git pull --ff-only
     if errorlevel 1 (
         popd
