@@ -80,6 +80,8 @@ python -m unittest discover -s tests -v
 
 ## Pemeriksaan otomatis
 
+Notifikasi Termux (notification, vibrate, toast, TTS, media player) memakai daftar argumen `subprocess` dengan `shell=False`. Pesan diperlakukan sebagai data; toast/TTS juga memakai `--` sebelum teks agar pesan berawalan `-` tidak dianggap opsi. Kegagalan atau ketiadaan satu executable tidak menghentikan percobaan notifikasi berikutnya. Tes memeriksa argumen, teks bersintaks shell, pengaturan nonaktif, jalur desktop, dan path bunyi tanpa akun Discord atau perintah Termux nyata. Pengujian perangkat Android tetap diperlukan.
+
 Workflow `Dashboard auth` menjalankan seluruh tes Python di `tests/` pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot atau uji browser. Hasil terbaru tersedia pada [Actions](https://github.com/H3llnn/ZEI-Flow/actions).
 
 ## Preferensi tampilan dashboard

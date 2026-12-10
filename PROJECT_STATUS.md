@@ -15,6 +15,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 - [x] Overview lokal: total sesi/commands/hunts/battles, grafik maksimal 20 sesi terakhir, daftar tiga sesi terbaru, Refresh dan penanganan kegagalan.
 - [x] Demo standalone Overview, Profiles, History, dan pengaturan tampilan dengan data sintetis.
 - [x] CI Python 3.10/3.13 dan pemeriksaan syntax installer shell.
+- [x] Notifikasi/vibrasi/toast/TTS/bunyi Termux memakai subprocess berargumen terpisah tanpa shell; tes regresi tanpa akun Discord lulus. Perangkat Android nyata belum diuji.
 
 ## Bukti dan batas verifikasi
 

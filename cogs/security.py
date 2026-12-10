@@ -22,6 +22,7 @@ import asyncio
 import time
 import re
 import os
+import subprocess
 import threading
 import unicodedata
 import requests
@@ -31,6 +32,12 @@ import discord
 from discord.ext import commands
 from plyer import notification
 import core.state as state
+
+def _run_termux_command(args):
+    try:
+        subprocess.run(args, shell=False, check=False)
+    except OSError:
+        pass
 
 class Security(commands.Cog):
     def __init__(self, bot):
@@ -95,20 +102,20 @@ class Security(commands.Cog):
             mobile = notif_cfg.get('mobile', {})
             if mobile.get('enabled', True):
                 try:
-                    os.system(f'termux-notification --title "{self.notification_title}" --content "{message}"')
+                    _run_termux_command(['termux-notification', '--title', str(self.notification_title), '--content', str(message)])
                     vib = mobile.get('vibrate', {})
                     if vib.get('enabled', True):
                         duration = int(vib.get('time', 0.5) * 1000)
-                        os.system(f'termux-vibrate -d {duration}')
+                        _run_termux_command(['termux-vibrate', '-d', str(duration)])
                     toast = mobile.get('toast', {})
                     if toast.get('enabled', True):
                         bg = toast.get('bg_color', 'black')
                         fg = toast.get('text_color', 'white')
                         pos = toast.get('position', 'middle')
-                        os.system(f'termux-toast -b {bg} -c {fg} -g {pos} "{message}"')
+                        _run_termux_command(['termux-toast', '-b', str(bg), '-c', str(fg), '-g', str(pos), '--', str(message)])
                     tts = mobile.get('tts', {})
                     if tts.get('enabled', False):
-                        os.system(f'termux-tts-speak "{message}"')
+                        _run_termux_command(['termux-tts-speak', '--', str(message)])
                 except:
                     pass
             return
@@ -149,7 +156,7 @@ class Security(commands.Cog):
                 return
             if self.bot.is_mobile:
                 try:
-                    os.system(f'termux-media-player play "{self.beep_file}"')
+                    _run_termux_command(['termux-media-player', 'play', self.beep_file])
                 except:
                     pass
                 return
