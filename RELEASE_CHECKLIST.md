@@ -1,6 +1,6 @@
 # Checklist rilis ZeiFlow
 
-Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: belum siap dinyatakan rilis penuh.** Dokumen ini tidak menerbitkan release, mengganti versi, atau menyetujui fitur tambahan.
+Diperbarui 10 Desember 2026. **Status: kandidat Windows v0.1.0-rc.1 disiapkan untuk ditinjau, bukan rilis penuh.** Cakupan dipilih pengguna: Python/Git manual; Termux dan runtime akun belum terverifikasi. Hash dan hasil CI source kandidat persis dicatat pada manifest arsip lokal. Belum ada tag atau GitHub Release.
 
 ## Bukti yang sudah tersedia
 
@@ -20,27 +20,29 @@ Diperbarui 10 Desember 2026. Baseline kode terverifikasi: `078663f`. **Status: b
 - [x] Python/Git menjadi prasyarat manual. Panduan kandidat tidak memakai auto-install atau --quick; kode installer lama masih tersedia dengan batas yang dijelaskan.
 - [x] Nomor kandidat dipilih pengguna: v0.1.0-rc.1. Hash source persis akan dicatat pada laporan artefak; belum membuat tag.
 
-## Pengujian yang masih terbuka
+## Hasil dan batas pengujian kandidat
 
 Temuan versi rich/aiohttp yang sebelumnya meleset sudah diperbaiki dan diuji ulang dari venv kosong. Bukti bootstrap ini memakai CLI asli `--setup-only`; alur installer produksi dan auto-install Python/Git tetap dibedakan. Exit0 saja tidak cukup: periksa pin, import dan tes.
 
-| Pekerjaan | Kriteria selesai | Bukti yang disimpan |
+| Pekerjaan | Hasil/cakupan | Bukti |
 | --- | --- | --- |
-| Installer Windows saat dependency belum ada | Pada lingkungan bersih dan target D, pemasangan dependency lewat setup asli berhasil dan semua pin requirements dipenuhi; kegagalan instalasi menghasilkan nonzero; tidak menyentuh akun/token pengguna | Versi OS/Python, commit, log installer/setup, pemeriksaan pin, pip check, exit code |
-| Auto-install Python/Git, bila didukung | Berhasil dan gagal diuji tanpa mengganggu instalasi pengguna; lokasi pemasangan dan perubahan sistem terdokumentasi | Log VM/lingkungan uji dan perubahan yang terjadi |
-| Alur installer produksi | Jalur yang akan didokumentasikan untuk pengguna diuji sesuai cakupan rilis. Hasil setup-only tidak dianggap bukti quick launch/bot | Perintah/flag, perbedaan harness, hasil, batas pengujian |
-| Termux, bila didukung | Instalasi perangkat nyata; notification/vibrate/toast/TTS/media-player berhasil, kanal nonaktif dihormati, dan API yang tidak tersedia tidak merusak alur | Versi Android/Termux/Termux:API, izin, log dan hasil tiap fitur; tanpa akun Discord |
-| Kandidat final | CI pada commit kandidat sukses dan pemeriksaan terkait perubahan baru lulus; gunakan bukti yang masih cocok, ulangi jika kode/dependency/lingkungan berubah | Hash commit, tautan CI, laporan uji terkait |
+| Batch+bootstrap dengan dependency kosong | Lulus setup-only pada Python3.10.11; pin/import/57tes sesuai, update dan backup menjaga data sintetis | Laporan lokal combined-installer-check, hash setup, initial packages, logs |
+| Auto-install Python/Git | Tidak berlaku untuk dukungan kandidat: dipilih prasyarat manual, bukan hasil uji lulus | WINDOWS_SETUP.md dan pilihan cakupan pengguna |
+| Jalur pengguna | CLI setup-only dan dashboard dari panduan diuji; batch diuji dengan target/repo lokal dan flagsetup-only. Quick launch/bot tidak termasuk dukungan terverifikasi | Perbedaan harness, hash source, login/dashboard fixture |
+| Termux nyata | Ditunda pengguna, belum terverifikasi dan tidak didukung kandidat Windows ini | Catatan batas pada README/release notes; belum ada laporan perangkat |
+| CI source kandidat persis | Wajib sukses sebelum penyerahan arsip; hasil direkam pada manifest artefak agar cocok dengan hash source | Hash commit, tautan CI, SHA256 arsip pada manifest lokal |
 
 ## Pengemasan dan dokumentasi kandidat
 
-- [ ] Selaraskan nomor versi pada UI produk, demo dan log versi dengan keputusan rilis; catat perubahan pada release notes.
-- [ ] Siapkan petunjuk mulai dari checkout bersih: prasyarat, instalasi, setup login, lokasi config/data, dan penanganan exit code gagal. Pisahkan demo, dashboard lokal dan runtime yang belum teruji.
-- [ ] Dokumentasikan update serta rollback kode dan riwayat SQLite. Backup otomatis hanya mencakup SQLite; konfigurasi/token harus dipertahankan terpisah. Uji pemulihan pada fixture, bukan data pengguna.
-- [ ] Periksa daftar file kandidat/arsip: tidak ada token, API key, auth pengguna, config akun/proxy, database/WAL/SHM, backups, log, work atau cache. `.gitignore` saja bukan bukti artefak bersih.
-- [ ] Pertahankan LICENSE/atribusi upstream dan lisensi vendor Tabler; pastikan dokumentasi jujur bahwa ZeiFlow merupakan fork.
-- [ ] Tinjau konsistensi README, PROJECT_STATUS dan release notes terhadap bukti kandidat; semua keterbatasan tetap terlihat.
+- [x] Versi UI produk, demo dan log diselaraskan ke0.1.0-rc.1; perubahan/cakupan/keterbatasan dicatat pada RELEASE_NOTES.md.
+- [x] WINDOWS_SETUP.md memuat prasyarat manual, checkout/venv diD, setup-only, dashboard loopback, config/data, exitcode, update dan pemulihan. Perintah dashboard diuji pada checkout hasil installer dengan auth sintetis dan akun kosong.
+- [x] Backup dan restore CLI diuji lagi pada database sintetis terpisah (nilai777 kembali); rollback source/dependency didokumentasikan terpisah dari restoreSQLite. Backup tidak mencakup konfigurasi/token.
+- [x] Audit source kandidat memeriksa daftar file terlarang, pola token/privatekey, lisensi dan checksumvendor. Arsip dibuat hanya dari gitarchive, diperiksa integritas/daftarfile dan diberi SHA256. Cakupan scan bukan jaminan mendeteksi setiap rahasia.
+- [x] LICENSE/atribusi upstream dan lisensi Tabler dipertahankan; dokumentasi menyatakan proyek fork.
+- [x] README, PROJECT_STATUS, WINDOWS_SETUP dan RELEASE_NOTES membedakan hasil fixture dari runtime akun/Android/auto-install yang belum terverifikasi. Hasil CI persis source arsip dilampirkan pada manifest lokal sebelum kandidat diserahkan.
 - [ ] Dapatkan persetujuan pengguna atas kandidat dan catatan rilis sebelum membuat tag atau menerbitkan GitHub Release. Repository tetap private kecuali pengguna mengubah keputusan.
+
+Uji gabungan terbaru: venv awal hanya pip/setuptools, batch clone lalu setup asli --setup-only memasang dependency; 9pin cocok,13import/pipcheck/57tes lulus. Pemanggilan ulang melakukan backup dan mempertahankan auth/accounts kosong. Salinan batch tetap hanya mengganti target/repo dan --quick ke--setup-only; tidak menjalankan akun/bot. Auto-install Python/Git dan Termux dikeluarkan dari dukungan kandidat berdasarkan pilihan pengguna, bukan ditandai lulus.
 
 ## Ditunda dan bukan syarat rilis saat ini
 

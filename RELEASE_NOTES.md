@@ -22,4 +22,6 @@ Cakupan yang disetujui: Windows dengan Python/Git dipasang manual. Prioritas kan
 
 ## Verifikasi
 
-Baseline d10daac: CI Python3.10/3.13 sukses; 57tes lokal dan bootstrap asli dari venv kosong lulus, 9pin cocok, 13import/pipcheck lulus. Hasil batch+venv kosong dan audit artefak kandidat dicatat pada laporan lokal serta checklist setelah dijalankan. Gunakan hash commit/checksum arsip pada laporan kandidat untuk mengidentifikasi source persis; nomor versi saja tidak cukup.
+Baseline d10daac: CI Python3.10/3.13 sukses. Uji gabungan batch+bootstrap asli dari venv kosong Python3.10.11 pada kandidat: 57tes,9pin,13import/pipcheck lulus; update menjaga auth/accounts kosong, backup/restoreSQLite memulihkan nilai sintetis777. Dashboard dari perintah panduan berhasil login dan menampilkan versi kandidat tanpa errorconsole. Tidak memakai akun Discord. Salinan batch mengganti target/repo dan --quick menjadi --setup-only; auto-install tidak diuji.
+
+Arsip source lokal dibuat dari gitarchive, diaudit nama file dan pola token/privatekey, diperiksa integritasZIP serta checksum vendor/lisensi. Gunakan hash commit, hasil CI dan SHA256 pada manifest artefak lokal untuk mengidentifikasi source persis; nomor versi saja tidak cukup. Hasil scan bukan jaminan mendeteksi semua kemungkinan rahasia.

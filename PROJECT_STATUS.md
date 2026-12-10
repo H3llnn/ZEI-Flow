@@ -1,6 +1,6 @@
 # Status ZeiFlow
 
-Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dari venv kosong dengan seluruh pin versi terpenuhi. CI terakhir yang diperiksa: `078663f`, Python3.10/3.13 sukses. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dari venv kosong dengan seluruh pin versi terpenuhi. CI baseline d10daac sukses pada Python3.10/3.13; hasil CI source kandidat persis dicatat pada manifest artefak. Syarat rilis dirinci di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Selesai
 
@@ -22,7 +22,7 @@ Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dar
 
 | Area | Hasil terverifikasi | Belum dibuktikan |
 | --- | --- | --- |
-| Tes Python | 49 tes lokal lulus; [CI078663f sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48483665453), dua job Python3.10/3.13, 23 detik | Runtime bot, setup dengan dependency belum tersedia |
+| Tes Python | 57 tes lokal lulus, termasuk di venv kosong hasil batch installer; [CI d10daac sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48514051706), Python3.10/3.13,22detik | Runtime akun/bot dan layanan pihak ketiga |
 | Dashboard | Flask, endpoint, template, JS/CSS dan Chart.js asli dengan SQLite/config sintetis; login/logout, Overview/History, navigasi; desktop dan mobile 320/390 px | Operasi akun nyata, perubahan konfigurasi pengguna, seluruh fitur setiap halaman |
 | Windows installer | Clone/update+backup dengan setup asli --setup-only dan Git lokal; fault injection menghasilkan batch exit1, auth tetap dan akun kosong; sebelumnya lima skenario dengan stub juga lulus | Auto-install Python/Git, dependency-missing bootstrap, peluncuran --quick produksi |
 | Dependency Windows | Venv baru Python3.13.17 dan3.10.11: requirements aplikasi + numpy/Pillow/onnxruntime, pip check, 13 import, 34 tes masing-masing lulus dengan Werkzeug2.3.8 | Fitur dependency saat dipakai aplikasi, full setup dan installer Python resmi |
@@ -38,13 +38,13 @@ Diperbarui 10 Desember 2026. Tes lokal terbaru: 57 lulus, termasuk bootstrap dar
 - [x] Mengintegrasikan preferensi teks Standar/Besar dan kartu Lega/Ringkas ke dashboard utama, disimpan lokal di browser dengan simpan/reset.
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
 - [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
-- [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.
+- [x] Batch+bootstrap dari venv kosong diuji dalam satu alur setup-only pada checkout sementara D; clone/update/backup/pin/import/57tes lulus. Auto-install Python/Git tidak termasuk cakupan kandidat (prasyarat manual).
 - [x] Menegakkan pin versi bootstrap: venv kosong Python3.10.11 selesai exit0, seluruh9pin cocok (rich14.2.0/aiohttp3.12.15), pip check/13 import/57 tes lulus; setup ulang mempertahankan auth dan akun kosong.
 - [x] Installer Windows pada checkout sementara dengan setup asli `--setup-only`: clone dan update+backup lulus tanpa token/bot; target/repo/flag hanya diarahkan pada salinan uji.
 - [x] Memperbaiki propagasi kegagalan CLI setup: setup awal/quick gagal menghasilkan exit1; setup-only sukses tetap exit0. Fault injection pada batch asli memastikan exit1 dan tidak ada pesan sukses; akun tetap kosong.
 - [x] Memverifikasi engine `run_full_setup()` dengan dependency terpasang: normal, ulang, dan bootstrap paksa lulus pada fixture Python3.10.11 tanpa akun/koneksi Discord. Ini belum mencakup entry point installer lengkap atau auto-install saat dependency tidak ada.
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
-- [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
+- Pengujian Termux/Android nyata ditunda oleh pengguna; tetap belum terverifikasi dan di luar dukungan kandidat Windows.
 - [x] Cakupan kandidat disetujui: v0.1.0-rc.1, Windows dengan Python/Git manual; Termux dan runtime akun belum terverifikasi. Uji perangkat nyata ditunda pengguna. Panduan dan catatan kandidat tersedia; belum menerbitkan tag/Release.
 - [x] Menyusun checklist kandidat, bukti pengujian, cakupan dukungan, pengemasan dan persetujuan publikasi; pelaksanaan rilis belum dilakukan.
 

@@ -20,7 +20,7 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 - Installer Windows diuji dengan setup asli --setup-only pada checkout sementara, termasuk update/backup dan propagasi exit1 saat gagal. Auto-install Python/Git, bootstrap saat dependency belum tersedia dan peluncuran bot belum diverifikasi. Termux belum diuji pada perangkat nyata.
 - Instalasi dependency Windows terisolasi pada Python 3.13.17 sudah lulus: requirements aplikasi ditambah numpy/Pillow/onnxruntime dari setup, `pip check`, 13 import, dan 34 tes proyek. `Werkzeug==2.3.8` dipin agar selaras dengan Flask 2.3.0 dan environment CI. Setup aplikasi penuh tetap belum diverifikasi.
 - Verifikasi yang sama lulus pada Python 3.10.11, memakai interpreter standalone dan venv terpisah di D melalui `uv --no-bin --no-registry`. Python global tidak diganti; installer resmi Python `.exe` tidak dijalankan.
-- Baseline kode `078663f`: 49 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48483665453). CI mencakup autentikasi, riwayat/backup, transport DNS/TLS, notifikasi Termux, exit code setup dan syntax installer shell; bukan pengujian bot atau browser otomatis.
+- Baseline perbaikan dependency `d10daac`: 57 tes Python lulus lokal dan [CI Python3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48514051706). CI mencakup autentikasi, riwayat/backup, transport DNS/TLS, notifikasi Termux, exit code setup dan syntax installer shell; bukan pengujian bot atau browser otomatis.
 
 Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md). Syarat kandidat serta pekerjaan menuju rilis tersedia di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
