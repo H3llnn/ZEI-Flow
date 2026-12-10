@@ -144,13 +144,17 @@ class DashboardSetupTests(unittest.TestCase):
         method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "ensure_config_files")
         module = ast.fix_missing_locations(ast.Module(body=[method], type_ignores=[]))
         with tempfile.TemporaryDirectory() as folder:
+            from settings_config import complete_settings
+            template = source.parents[1] / 'config/settings.example.json'
+            (Path(folder) / 'settings.example.json').write_bytes(template.read_bytes())
             prompt = unittest.mock.Mock()
             prompt.ask.side_effect = ["admin", "a long test password", "a long test password"]
             namespace = {"os":os, "json":json, "load_auth":load_auth, "save_auth":save_auth,
-                         "Prompt":prompt, "state":types.SimpleNamespace(CONFIG_DIR=folder)}
+                         "Prompt":prompt, "state":types.SimpleNamespace(CONFIG_DIR=folder),
+                         "complete_settings":complete_settings}
             exec(compile(module, str(source), "exec"), namespace)
             engine = types.SimpleNamespace(_console_log=lambda *args:None)
-            namespace["ensure_config_files"](engine)
+            self.assertTrue(namespace["ensure_config_files"](engine))
             auth = Path(folder) / "auth.json"
             before = auth.read_bytes()
             self.assertTrue(verify_password("a long test password", load_auth(auth)["password_hash"]))

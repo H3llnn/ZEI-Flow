@@ -18,6 +18,7 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 
 
 from dashboard.auth import load_auth, save_auth
+from settings_config import complete_settings
 
 import asyncio
 import json
@@ -195,16 +196,15 @@ class ZeiFlowSetupEngine:
                 break
             self._console_log("ok", "dashboard password hash and random session secret saved")
 
-        settings_path = os.path.join(state.CONFIG_DIR, "settings.json")
-        if not os.path.exists(settings_path):
-            default_settings = {
-                "core": {"monitor_bot_id": "408785106942164992"},
-                "commands": {},
-                "gambling": {"bet_strategy": "flat", "max_bet": 100000},
-            }
-            with open(settings_path, "w", encoding="utf-8") as f:
-                json.dump(default_settings, f, indent=4)
-            self._console_log("ok", "created default config/settings.json")
+        try:
+            changed, backup = complete_settings(state.CONFIG_DIR)
+        except (OSError, ValueError) as error:
+            self._console_log("error", f"settings completion failed ({type(error).__name__}); existing settings preserved")
+            return False
+        if changed:
+            self._console_log("ok", "completed config/settings.json from settings.example.json")
+        if backup:
+            self._console_log("info", f"previous settings backup: {backup}")
         return True
 
     def _read_requirements(self):
@@ -411,7 +411,8 @@ class ZeiFlowSetupEngine:
             self._console_log("error", "git is required – please install it manually if auto-install failed")
             return False
         self.ensure_directories()
-        self.ensure_config_files()
+        if not self.ensure_config_files():
+            return False
         if force_bootstrap or not self.environment_healthy():
             if not self._discord_self_ok():
                 self._console_log("info", "discord.py-self missing or incorrect – installing...")
