@@ -22,9 +22,12 @@ import sqlite3
 from datetime import datetime
 import calendar
 
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
+
+
 def resolve_history_file():
-    current = 'data/zeiflow_history.db'
-    legacy = 'data/neura_history.db'  # Compatibility with existing upstream data.
+    current = os.path.join(DATA_DIR, 'zeiflow_history.db')
+    legacy = os.path.join(DATA_DIR, 'neura_history.db')  # Compatibility with existing upstream data.
     if os.path.exists(current) and os.path.exists(legacy):
         raise RuntimeError(
             "Both legacy and ZeiFlow history databases exist. "
@@ -35,9 +38,10 @@ def resolve_history_file():
 
 
 HISTORY_FILE = resolve_history_file()
-LEGACY_HISTORY_FILE = 'data/history.json'
+LEGACY_HISTORY_FILE = os.path.join(DATA_DIR, 'history.json')
 
 def get_db():
+    os.makedirs(DATA_DIR, exist_ok=True)
     conn = sqlite3.connect(HISTORY_FILE, check_same_thread=False)
     conn.execute('pragma journal_mode=wal')
     return conn

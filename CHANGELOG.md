@@ -28,3 +28,5 @@
 
 - Gunakan database SQLite lama jika belum ada database ZeiFlow.
 - Hentikan startup bila database lama dan baru sama-sama ada; tidak menggabungkan atau menghapus file.
+
+- Path riwayat diikat ke folder proyek, termasuk history.json lama; tes memakai folder peluncuran berbeda.

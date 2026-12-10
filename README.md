@@ -72,3 +72,5 @@ Demo juga menyediakan History & Activity Log: cuplikan enam event sintetis berta
 Jika hanya `data/neura_history.db` yang tersedia, ZeiFlow tetap memakai database tersebut untuk mempertahankan riwayat. Instalasi baru memakai `data/zeiflow_history.db`. File lama tidak dipindah atau dihapus otomatis.
 
 Jika kedua database tersedia, startup dihentikan sebelum inisialisasi database. Cadangkan keduanya dan tentukan riwayat yang ingin dipakai sebelum melanjutkan. Tidak ada penggabungan otomatis; pemeriksaan ini tidak membuktikan file database sehat atau kompatibel dengan perubahan schema lain.
+
+Path riwayat SQLite dan `history.json` lama kini dihitung dari folder proyek (`data/`), bukan current working directory. Menjalankan entry point dari folder lain tidak mengubah lokasi riwayat.

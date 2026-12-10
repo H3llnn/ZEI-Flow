@@ -2,6 +2,8 @@ import importlib
 import json
 import os
 import socket
+import sys
+import types
 import tempfile
 import unittest
 from pathlib import Path
@@ -55,6 +57,9 @@ class DashboardLoginTests(unittest.TestCase):
         cls.old_cwd = os.getcwd()
         os.chdir(cls.temp.name)
         Path("data").mkdir()
+        # Authentication tests must not open a real history database.
+        cls.history_patch = patch.dict(sys.modules, {"utils.history_tracker": types.ModuleType("utils.history_tracker")})
+        cls.history_patch.start()
         import core.state as state
         cls.old_config = state.CONFIG_DIR
         state.CONFIG_DIR = cls.temp.name
@@ -64,10 +69,12 @@ class DashboardLoginTests(unittest.TestCase):
         finally:
             socket.getaddrinfo = original_dns
             state.CONFIG_DIR = cls.old_config
+        assert Path(cls.web.AUTH_FILE) == Path(cls.temp.name) / "auth.json"
         cls.web.app.config.update(TESTING=True)
 
     @classmethod
     def tearDownClass(cls):
+        cls.history_patch.stop()
         os.chdir(cls.old_cwd)
         cls.temp.cleanup()
 
