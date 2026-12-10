@@ -31,11 +31,13 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 ## Pekerjaan yang masih terbuka
 
 - [x] Memasang aset lokal Tabler1.8.2 beserta lisensi dan checksum; belum diterapkan ke dashboard aktif.
+- Tabler dan perombakan visual ditunda atas keputusan pengguna; prioritas saat ini penyelesaian sistem.
 - [ ] Menyamakan tampilan halaman lain; desain Profiles baru masih tersedia di demo terpisah.
 - [x] Mengintegrasikan preferensi teks Standar/Besar dan kartu Lega/Ringkas ke dashboard utama, disimpan lokal di browser dengan simpan/reset.
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
 - [x] Memverifikasi dependency aplikasi pada Python3.10.11 dengan interpreter/venv terpisah di D, tanpa PATH/registry/global installer.
 - [ ] Memverifikasi setup Windows penuh dan auto-install Python/Git.
+- [x] Memverifikasi engine `run_full_setup()` dengan dependency terpasang: normal, ulang, dan bootstrap paksa lulus pada fixture Python3.10.11 tanpa akun/koneksi Discord. Ini belum mencakup entry point installer lengkap atau auto-install saat dependency tidak ada.
 - [x] Memverifikasi setup login dengan input subprocess dan terminal Windows asli pada konfigurasi sementara, tanpa token/koneksi Discord.
 - [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
 - [ ] Menetapkan prosedur rilis; versi masih `0.1.0-dev`, tanpa feed update ZeiFlow.

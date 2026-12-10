@@ -30,6 +30,8 @@ Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko 
 
 Aset [Tabler1.8.2 lokal](dashboard/static/vendor/tabler/README.md) sudah dipasang untuk pengembangan desain berikutnya. Aset ini belum dimuat pada dashboard aktif; tampilan saat ini tetap berjalan seperti sebelumnya.
 
+Integrasi Tabler dan perombakan visual ditunda; prioritas pengembangan saat ini adalah penyelesaian sistem.
+
 Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks sekunder `#B4AEBE`, aksen `#C995FF`, gradasi `#D0A1FF` ke `#A56BEF`.
 
 ## Konfigurasi lokal
@@ -46,6 +48,8 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 - Tetapkan prosedur rilis; jangan menganggap tes dashboard terisolasi sebagai bukti runtime bot berjalan.
 
 ## Status installer
+
+Engine `run_full_setup()` telah diuji pada fixture Python3.10.11 dengan dependency yang sudah terpasang: setup normal, setup ulang tanpa perubahan auth, dan bootstrap paksa semuanya lulus. Pemeriksaan bootstrap memakai salinan requirements asli. Tidak menjalankan akun Discord; hasil ini belum membuktikan seluruh entry point installer atau auto-install Python/Git/dependency yang belum tersedia.
 
 `install_zeiflow.bat` dan `install_zeiflow.sh` menunjuk `H3llnn/ZEI-Flow` dan memakai backup riwayat sebelum `git pull --ff-only`. Installer Windows mempertahankan folder non-Git yang sudah ada.
 
