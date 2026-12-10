@@ -49,6 +49,8 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 
 ## Status installer
 
+Uji installer dengan checkout sementara dan setup asli `--setup-only` sudah lulus untuk clone serta update dengan backup. Salinan batch uji mengubah target/repo dan flag `--quick` menjadi `--setup-only` agar tidak menjalankan akun/bot. **Temuan terbuka:** CLI mengabaikan hasil gagal `run_full_setup()`; fault injection pada mode `--setup-only` masih menghasilkan pesan sukses dan exit0. Jangan menganggap pesan selesai sebagai jaminan setup berhasil sampai propagasi kegagalan diperbaiki. Auto-install Python/Git dan alur `--quick` produksi belum diverifikasi.
+
 Engine `run_full_setup()` telah diuji pada fixture Python3.10.11 dengan dependency yang sudah terpasang: setup normal, setup ulang tanpa perubahan auth, dan bootstrap paksa semuanya lulus. Pemeriksaan bootstrap memakai salinan requirements asli. Tidak menjalankan akun Discord; hasil ini belum membuktikan seluruh entry point installer atau auto-install Python/Git/dependency yang belum tersedia.
 
 `install_zeiflow.bat` dan `install_zeiflow.sh` menunjuk `H3llnn/ZEI-Flow` dan memakai backup riwayat sebelum `git pull --ff-only`. Installer Windows mempertahankan folder non-Git yang sudah ada.
