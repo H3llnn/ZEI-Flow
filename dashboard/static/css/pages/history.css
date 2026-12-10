@@ -62,3 +62,10 @@
 .chart-box {
     min-height: 320px;
 }
+#history [hidden] { display: none !important; }
+.history-timeline { list-style: none; padding: 0; display: grid; gap: 12px; margin: 20px 0; }
+.history-timeline li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 20px; background: var(--bg-card, #1b1927); border: 1px solid var(--border-color, #393347); border-radius: 14px; overflow-wrap: anywhere; }
+.history-timeline h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.history-timeline p { margin: 0 0 8px; }
+.history-timeline time, .history-timeline span, #history-status { color: var(--text-muted, #aaa); }
+@media (max-width: 600px) { .history-timeline li { grid-template-columns: 1fr; gap: 10px; } }

@@ -63,6 +63,23 @@ class HistoryCompatibilityTests(unittest.TestCase):
         self.assertEqual(module.get_all_time_stats()["all_time_hunts"], 23)
         self.assertFalse((self.data / "neura_history.db").exists())
 
+    def test_analytics_date_filters_include_boundaries(self):
+        self.seed("data/zeiflow_history.db", 23)
+        module = self.load_tracker()
+        with closing(sqlite3.connect(module.HISTORY_FILE)) as conn:
+            conn.executemany("INSERT INTO sessions(date, start_time) VALUES (?, '12:00:00')", [('2026-12-08',), ('2026-12-10',)])
+            conn.commit()
+        for start, end, expected in [
+            (None, '2026-12-09', ['2026-12-09', '2026-12-08']),
+            ('2026-12-09', None, ['2026-12-09', '2026-12-10']),
+            ('2026-12-09', '2026-12-09', ['2026-12-09']),
+            ('2027-01-01', None, []),
+        ]:
+            with self.subTest(start=start, end=end):
+                data = module.get_analytics_data(start, end)
+                self.assertEqual([s['date'] for s in data['sessions']], expected)
+                self.assertEqual(data['totals']['total_sessions'], 3)
+
     def test_conflicting_databases_stop_without_modifying_either(self):
         self.seed("data/neura_history.db", 17)
         self.seed("data/zeiflow_history.db", 23)

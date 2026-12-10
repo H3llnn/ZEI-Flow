@@ -439,21 +439,28 @@
 
             <!-- History Tab -->
             <div id="history" class="view">
+                <header class="zf-heading"><div><p class="zf-eyebrow">LOCAL HISTORY</p><h1>History &amp; Activity Log</h1><p>Sesi dari database lokal · terbaru dahulu. Identitas profil tidak tersedia dalam data sesi.</p></div></header>
+                <p id="history-status" role="status" aria-live="polite"></p>
                 <div class="top-controls" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
-                    <input type="date" id="historyStartDate" class="field-input"
+                    <input type="date" id="historyStartDate" class="field-input" aria-label="Tanggal awal"
                         style="padding:8px; border-radius:6px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid #333;"
                         onchange="loadHistory()">
                     <span style="color:#aaa;">to</span>
-                    <input type="date" id="historyEndDate" class="field-input"
+                    <input type="date" id="historyEndDate" class="field-input" aria-label="Tanggal akhir"
                         style="padding:8px; border-radius:6px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid #333;"
                         onchange="loadHistory()">
-                    <select id="session-select" class="session-select" onchange="renderCharts()">
+                    <select id="session-select" class="session-select" aria-label="Pilih sesi" onchange="renderHistoryTimeline(); renderCharts()">
                         <option value="all">ALL SESSIONS IN RANGE</option>
                     </select>
                     <button class="btn-control input-dark" onclick="loadHistory()"><span class="icon-svg"
                             style="--icon: url('/static/assets/zeiflow_icons/sync.svg');"></span> <span
                             class="btn-text">REFRESH</span></button>
                 </div>
+                <label for="history-search">Cari sesi<input id="history-search" class="field-input" type="search" placeholder="ID, tanggal, atau status sesi" oninput="renderHistoryTimeline()"></label>
+                <button type="button" class="btn-control" onclick="resetHistoryFilters()">Reset filter</button>
+                <p id="history-count" aria-live="polite"></p>
+                <ol id="history-timeline" class="history-timeline" aria-label="Sesi terbaru lebih dahulu"></ol>
+                <p id="history-empty" hidden>Tidak ada sesi yang cocok. Ubah atau reset filter; database baru mungkin belum memiliki riwayat.</p>
                 <div class="analytics-grid">
                     <div class="kpi-card" style="flex-direction:column; align-items:flex-start;">
                         <div style="color:var(--text-muted); font-size:0.9em; margin-bottom:10px;"><span

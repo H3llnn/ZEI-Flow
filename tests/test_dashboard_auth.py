@@ -89,6 +89,19 @@ class DashboardLoginTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(self.client.get("/api/accounts/list").status_code, 302)
 
+    def test_history_requires_login_and_forwards_date_filters(self):
+        self.assertEqual(self.client.get('/api/history/analytics').status_code, 302)
+        save_auth(self.path, 'admin', 'a long test password')
+        login = self.client.post('/login', json={'username': 'admin', 'password': 'a long test password'})
+        self.assertEqual(login.status_code, 200)
+        tracker = sys.modules['utils.history_tracker']
+        data = {'sessions': [], 'totals': {}, 'cash_history': []}
+        with patch.object(tracker, 'get_analytics_data', return_value=data, create=True) as read:
+            response = self.client.get('/api/history/analytics?end_date=2026-12-09')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()['sessions'], [])
+        read.assert_called_once_with(start_date=None, end_date='2026-12-09')
+
     def test_login_logout_and_failed_password(self):
         save_auth(self.path, "admin", "a long test password")
         with patch.dict(self.web.app.config, {"SECRET_KEY": load_auth(self.path)["secret_key"]}):

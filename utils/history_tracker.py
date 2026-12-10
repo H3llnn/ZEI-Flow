@@ -244,6 +244,9 @@ def get_analytics_data(start_date=None, end_date=None):
     elif start_date:
         query += ' WHERE date >= ?'
         params.append(start_date)
+    elif end_date:
+        query += ' WHERE date <= ?'
+        params.append(end_date)
         
     query += ' ORDER BY id ASC'
     

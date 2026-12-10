@@ -15,13 +15,20 @@
 
 */
 
+let historyRequest = 0;
 window.loadHistory = async function() {
-    console.log('loadHistory called');
+    const requestId = ++historyRequest;
+    const status = document.getElementById('history-status');
+    status.textContent = 'Memuat riwayat lokal…';
+    globalAnalyticsData = null;
+    renderHistoryTimeline();
+    document.querySelectorAll('#history .analytics-grid, #history .charts-row-top, #history .charts-row-bottom').forEach(el => el.hidden = true);
     try {
         const startEl = document.getElementById('historyStartDate');
         const endEl = document.getElementById('historyEndDate');
         const start = startEl ? startEl.value : null;
         const end = endEl ? endEl.value : null;
+        if (start && end && start > end) throw new Error('Tanggal awal harus sebelum atau sama dengan tanggal akhir.');
         let url = '/api/history/analytics';
         const params = new URLSearchParams();
         if (start) params.append('start_date', start);
@@ -29,11 +36,14 @@ window.loadHistory = async function() {
         if (params.toString()) {
             url += '?' + params.toString();
         }
-        console.log("Fetching from:", url);
         const res = await fetch(url);
-        console.log("Response status:", res.status);
-        globalAnalyticsData = await res.json();
-        console.log("Global analytics data:", globalAnalyticsData);
+        if (requestId !== historyRequest) return;
+        if (res.redirected || res.status === 401) throw new Error('Sesi login berakhir. Silakan login kembali.');
+        if (!res.ok) throw new Error('Riwayat gagal dimuat. Tekan Refresh untuk mencoba lagi.');
+        const data = await res.json();
+        if (requestId !== historyRequest) return;
+        if (!Array.isArray(data.sessions) || !data.totals) throw new Error('Format data riwayat tidak valid.');
+        globalAnalyticsData = data;
         
         const totals = globalAnalyticsData.totals || {};
         const sEl = document.getElementById('total-sessions');
@@ -48,30 +58,62 @@ window.loadHistory = async function() {
         if (capSolvedEl) capSolvedEl.innerText = (totals.all_time_captchas || 0).toLocaleString();
         
         window.populateSessionDropdown();
-
-        setTimeout(() => {
-            console.log('Forced renderCharts after delay');
-            renderCharts();
-        }, 100);
+        renderHistoryTimeline();
+        status.textContent = 'Riwayat lokal dimuat. Statistik ringkasan mencakup seluruh waktu; filter tanggal berlaku untuk sesi.';
+        document.querySelectorAll('#history .analytics-grid, #history .charts-row-top, #history .charts-row-bottom').forEach(el => el.hidden = false);
+        renderCharts();
     } catch (e) {
-        console.error("History Error:", e);
+        if (requestId !== historyRequest) return;
+        status.textContent = e instanceof SyntaxError ? 'Respons server tidak valid. Coba Refresh atau login kembali.' : e.message;
     }
+};
+
+window.renderHistoryTimeline = function() {
+    const list = document.getElementById('history-timeline');
+    list.replaceChildren();
+    const query = document.getElementById('history-search').value.trim().toLowerCase();
+    const sessions = getFilteredSessions().slice().reverse();
+    const matching = sessions.filter(s => (`Session ${s.id} ${s.date || ''} ${s.end_time ? 'Selesai' : 'Belum tercatat selesai'}`).toLowerCase().includes(query));
+    for (const s of matching) {
+        const item = document.createElement('li');
+        const time = document.createElement('time');
+        time.textContent = s.date || 'Tanggal tidak tersedia';
+        if (s.date) time.dateTime = s.date;
+        const content = document.createElement('div');
+        const title = document.createElement('h2');
+        title.textContent = `Session ${s.id}`;
+        const message = document.createElement('p');
+        message.textContent = `${s.stats.commands || 0} commands · ${s.stats.hunts || 0} hunts · ${s.stats.battles || 0} battles`;
+        const state = document.createElement('span');
+        state.textContent = s.end_time ? 'Selesai' : 'Belum tercatat selesai';
+        content.append(title, message, state);
+        item.append(time, content);
+        list.append(item);
+    }
+    document.getElementById('history-count').textContent = globalAnalyticsData ? `${matching.length} dari ${sessions.length} sesi · terbaru dahulu` : '';
+    document.getElementById('history-empty').hidden = !globalAnalyticsData || matching.length !== 0;
+};
+
+window.resetHistoryFilters = function() {
+    for (const id of ['historyStartDate', 'historyEndDate', 'history-search']) document.getElementById(id).value = '';
+    document.getElementById('session-select').value = 'all';
+    loadHistory();
 };
 
 window.populateSessionDropdown = function() {
     const dropdown = document.getElementById('session-select');
-    if (!dropdown || !globalAnalyticsData || !globalAnalyticsData.sessions) {
+    if (!dropdown) return;
+    if (!globalAnalyticsData || !globalAnalyticsData.sessions) {
         dropdown.innerHTML = '<option value="all">ALL SESSIONS IN RANGE</option>';
         return;
     }
     const currentVal = dropdown.value;
-    let html = '<option value="all">ALL SESSIONS IN RANGE</option>';
+    dropdown.replaceChildren(new Option('ALL SESSIONS IN RANGE', 'all'));
     globalAnalyticsData.sessions.forEach(s => {
         const d = s.start_time ? new Date(s.start_time * 1000).toLocaleString() : `Session ${s.id}`;
-        html += `<option value="${s.id}">Session ${s.id} — ${d}</option>`;
+        dropdown.add(new Option(`Session ${s.id} — ${d}`, String(s.id)));
     });
-    dropdown.innerHTML = html;
-    if (currentVal && dropdown.querySelector(`option[value="${currentVal}"]`)) {
+    if (Array.from(dropdown.options).some(option => option.value === currentVal)) {
         dropdown.value = currentVal;
     }
 };

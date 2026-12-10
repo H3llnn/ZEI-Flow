@@ -109,3 +109,9 @@ Pada instalasi yang sudah ada, `install_zeiflow.bat` dan `install_zeiflow.sh` me
 - `git pull` yang dijalankan langsung di luar installer tidak melewati gate backup ini.
 
 Tool backup manual sudah diperiksa dengan SQLite WAL aktif. Instalasi/update penuh pada Windows dan perangkat Termux belum diuji.
+
+## History lokal
+
+Halaman History pada dashboard login menampilkan timeline sesi dari SQLite melalui `/api/history/analytics`, dengan pencarian ID/tanggal/status, pilihan sesi, serta filter tanggal inklusif. Ringkasan statistik tetap mencakup seluruh waktu; grafik cash tetap memakai seluruh riwayat cash. Nama profil tidak ditampilkan karena skema sesi belum menyimpannya. Status "Belum tercatat selesai" tidak menjamin sesi masih aktif.
+
+`demo/index.html` tetap merupakan demo terpisah dengan data sintetis. Integrasi lokal menangani data kosong, gagal memuat, dan login kedaluwarsa tanpa menampilkan hasil lama sebagai data baru.
