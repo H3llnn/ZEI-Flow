@@ -16,6 +16,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 - [x] Demo standalone Overview, Profiles, History, dan pengaturan tampilan dengan data sintetis.
 - [x] CI Python 3.10/3.13 dan pemeriksaan syntax installer shell.
 - [x] Notifikasi/vibrasi/toast/TTS/bunyi Termux memakai subprocess berargumen terpisah tanpa shell; tes regresi tanpa akun Discord lulus. Perangkat Android nyata belum diuji.
+- [x] Menghapus override DNS global/per-request dan IP tetap di dashboard; request HTTPS memakai verifikasi TLS aktif. Tes resolver dan kegagalan sertifikat sintetis lulus tanpa koneksi luar.
 
 ## Bukti dan batas verifikasi
 

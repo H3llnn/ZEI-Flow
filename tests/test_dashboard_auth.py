@@ -64,8 +64,10 @@ class DashboardLoginTests(unittest.TestCase):
         cls.old_config = state.CONFIG_DIR
         state.CONFIG_DIR = cls.temp.name
         original_dns = socket.getaddrinfo
+        cls.resolver_before_import = original_dns
         try:
             cls.web = importlib.import_module("dashboard.app")
+            cls.resolver_after_import = socket.getaddrinfo
         finally:
             socket.getaddrinfo = original_dns
             state.CONFIG_DIR = cls.old_config
@@ -88,6 +90,9 @@ class DashboardLoginTests(unittest.TestCase):
         response = self.client.post("/login", json={"username":"admin", "password":"anything"})
         self.assertEqual(response.status_code, 503)
         self.assertEqual(self.client.get("/api/accounts/list").status_code, 302)
+
+    def test_import_preserves_system_dns_resolver(self):
+        self.assertIs(type(self).resolver_after_import, type(self).resolver_before_import)
 
     def test_history_requires_login_and_forwards_date_filters(self):
         self.assertEqual(self.client.get('/api/history/analytics').status_code, 302)

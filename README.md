@@ -71,6 +71,8 @@ Verifikasi setup login terisolasi pada Windows Python3.13.17: tujuh skenario lul
 
 Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
 
+Koneksi HTTPS keluar dari dashboard memakai resolver DNS normal dan verifikasi sertifikat TLS aktif; override resolver/IP tetap lama serta `verify=False` sudah dilepas. Kegagalan verifikasi tidak dicoba ulang dengan TLS nonaktif. Tes menggunakan transport sintetis, bukan koneksi akun atau pemeriksaan sertifikat layanan nyata. Ini terpisah dari server dashboard lokal yang tetap memakai HTTP loopback.
+
 Tes lokal dari folder proyek, dalam environment pengujian terpisah (tidak menjalankan bot):
 
 ```shell
