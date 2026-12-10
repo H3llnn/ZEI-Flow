@@ -28,6 +28,8 @@ Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko 
 
 ## Palet
 
+Aset [Tabler1.8.2 lokal](dashboard/static/vendor/tabler/README.md) sudah dipasang untuk pengembangan desain berikutnya. Aset ini belum dimuat pada dashboard aktif; tampilan saat ini tetap berjalan seperti sebelumnya.
+
 Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks sekunder `#B4AEBE`, aksen `#C995FF`, gradasi `#D0A1FF` ke `#A56BEF`.
 
 ## Konfigurasi lokal

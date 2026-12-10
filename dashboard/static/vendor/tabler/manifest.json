@@ -1,0 +1,14 @@
+{
+  "package": "@tabler/core",
+  "version": "1.8.2",
+  "source": "https://registry.npmjs.org/@tabler/core/-/core-1.8.2.tgz",
+  "integrity": "sha512-81QEqbxAVnUX/yr/uy8nmEPes1344uNDAg4c/vArQkSv3xBtmhasrn59KK+7DPxqdWLx1KwI3upSE9nZip0juA==",
+  "license": "MIT",
+  "license_source": "https://github.com/tabler/tabler/blob/dev/LICENSE",
+  "modification": "Only sourceMappingURL comments removed; source maps not deployed. Original copyright headers preserved.",
+  "sha256": {
+    "tabler.min.css": "83434eb32630ae1c9919645723d36c9b877483ec547740e9d62d9eaf130d1bf0",
+    "tabler.min.js": "dc846c2a8461b9cbdca2d00007721308b1e821b14e461ab0f060eb9484ba2b18",
+    "LICENSE": "4f88a82d13be3c5c63a12c5631eae914aa4381b6dc17641bf1ab85f3f8f6c8a5"
+  }
+}

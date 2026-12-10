@@ -30,6 +30,7 @@ Diperbarui 10 Desember 2026. Baseline dashboard: `0d9ba24`; dependency aplikasi 
 
 ## Pekerjaan yang masih terbuka
 
+- [x] Memasang aset lokal Tabler1.8.2 beserta lisensi dan checksum; belum diterapkan ke dashboard aktif.
 - [ ] Menyamakan tampilan halaman lain; desain Profiles baru masih tersedia di demo terpisah.
 - [x] Mengintegrasikan preferensi teks Standar/Besar dan kartu Lega/Ringkas ke dashboard utama, disimpan lokal di browser dengan simpan/reset.
 - [x] Memverifikasi instalasi dependency Windows pada venv bersih Python3.13.17; menyelaraskan pin Werkzeug aplikasi dengan CI.
