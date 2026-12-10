@@ -4,7 +4,7 @@
 
 Identitas visual dan perubahan fork oleh **Zeisss**.
 
-ZeiFlow pada tahap ini merupakan fork dari NeuraSelf-UwU oleh Routo, bukan penulisan ulang independen. Rebranding awal mengganti judul dashboard, logo, favicon, warna utama, dan banner terminal. Overview demo dan navigasi visual telah ditambahkan; perilaku backend upstream belum diubah.
+ZeiFlow merupakan fork dari NeuraSelf-UwU oleh Routo, dengan branding gelap–lavender, autentikasi dashboard lokal, Overview dan History dari SQLite, serta tool backup/pemulihan riwayat. Proyek masih dalam pengembangan (`0.1.0-dev`), bukan penulisan ulang independen.
 
 ## Asal source dan lisensi
 
@@ -12,14 +12,17 @@ Source awal: ZIP `neura-self-main.zip` yang diberikan pengguna; upstream yang te
 
 File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstream menyatakan GPL versi 3 atau versi berikutnya. Dokumentasi asli tersedia di [UPSTREAM_README.md](UPSTREAM_README.md).
 
-## Status
+## Status saat ini
 
-- Overview dan navigasi demo telah diperiksa melalui MCP pada desktop dan mobile 390 px.
-- Data statistik masih contoh; backend dan runtime aplikasi belum diuji.
-- Tujuan repository yang direncanakan: `https://github.com/H3llnn/ZEI-Flow`. Repository Private sudah dibuat dan source sudah di-push; runtime bot dan installer belum diuji.
-- Tidak menjalankan installer, koneksi akun, atau layanan captcha selama perubahan ini.
-- Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi.
-- Jangan commit token, API key, data akun pribadi, atau log sensitif.
+- Source sudah dipush ke repository private [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow).
+- Overview dan History dashboard login membaca SQLite lokal. Demo standalone tetap menggunakan data sintetis.
+- Dashboard Flask dan grafik asli telah diuji melalui browser dengan konfigurasi/SQLite sintetis terisolasi, termasuk mobile 320 dan 390 px. Pengujian ini tidak menggunakan akun Discord atau database pengguna.
+- Alur installer Windows telah diuji dengan setup stub; instalasi dependency dan setup aplikasi penuh belum diverifikasi. Termux belum diuji pada perangkat nyata.
+- Baseline kode `0d9ba24`: 34 tes Python lulus lokal dan [CI Python 3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992). CI mencakup tes autentikasi, kompatibilitas/backup riwayat, dan syntax installer shell; bukan pengujian bot atau browser otomatis.
+
+Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi. Jangan commit token, API key, data akun pribadi, atau log sensitif.
 
 ## Palet
 
@@ -27,23 +30,26 @@ Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks se
 
 ## Konfigurasi lokal
 
-File `config/accounts.json`, `proxies.json`, `auth.json`, dan `settings.json` merupakan konfigurasi lokal dan dikecualikan dari Git. Konfigurasi referensi lain tetap disertakan. Contoh tanpa kredensial tersedia sebagai `*.example.json`. Jangan menggunakan file contoh auth sebagai konfigurasi login siap pakai: username, password, dan secret masih kosong.
+File `config/accounts.json`, `config/proxies.json`, `config/auth.json`, `config/settings.json`, dan `config/settings_*.json` merupakan konfigurasi lokal dan dikecualikan dari Git. Konfigurasi referensi lain tetap disertakan. Contoh tanpa kredensial tersedia sebagai `*.example.json`. Jangan menggunakan file contoh auth sebagai konfigurasi login siap pakai: username, password, dan secret masih kosong.
 
 Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan log tidak termasuk source yang dipublikasikan. Preview lokal masih berada di `work/branding-preview/`.
 
 ## Sebelum rilis
 
-- Siapkan repository `H3llnn/ZEI-Flow`; installer menunjuk repository ini; pelaksanaan instalasi belum diuji.
-- Tinjau konfigurasi lokal dan buat kredensial auth baru sebelum menjalankan aplikasi.
-- Lengkapi pengujian runtime; jangan menganggap hasil preview demo sebagai bukti backend berjalan.
+- Verifikasi instalasi dependency dan setup Windows penuh dari lingkungan bersih.
+- Verifikasi instalasi serta notifikasi Termux pada perangkat nyata.
+- Tinjau konfigurasi lokal dan verifikasi setup login interaktif dengan kredensial baru. Auth legacy plaintext harus diganti melalui setup.
+- Tetapkan prosedur rilis; jangan menganggap tes dashboard terisolasi sebagai bukti runtime bot berjalan.
 
 ## Status installer
 
-`install_zeiflow.bat` dan `install_zeiflow.sh` kini menunjuk `H3llnn/ZEI-Flow`. Keduanya belum diuji dan belum menjadi prosedur rilis yang terverifikasi. Dokumentasi instalasi upstream disimpan untuk riwayat, bukan sebagai prosedur rilis ZeiFlow yang sudah diverifikasi.
+`install_zeiflow.bat` dan `install_zeiflow.sh` menunjuk `H3llnn/ZEI-Flow` dan memakai backup riwayat sebelum `git pull --ff-only`. Installer Windows mempertahankan folder non-Git yang sudah ada.
+
+Pengujian Windows terisolasi memakai `cmd.exe`, Git lokal, Python, SQLite, dan setup stub: clone baru, update dengan backup, pembatalan saat database rusak, perlindungan folder non-Git, serta propagasi kegagalan setup semuanya lulus. Ini belum membuktikan instalasi dependency, auto-install Python/Git, atau setup aplikasi penuh. Installer shell diperiksa dengan `bash -n`; eksekusi Termux belum diuji. Dokumentasi upstream disimpan untuk riwayat.
 
 ## Nama entry point
 
-Entry point lokal kini `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Rename ini hanya diperiksa secara statis; runtime belum diverifikasi. Aset gambar historis yang tidak dipakai telah dipindahkan ke cadangan lokal dan tidak ikut repository.
+Entry point lokal adalah `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Import/path hasil rename diperiksa secara statis; runtime bot dari entry point belum diverifikasi. Dashboard Flask sudah diuji terpisah dengan fixture lokal. Aset gambar historis yang tidak dipakai tidak ikut repository.
 
 Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-dev`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
 
@@ -55,11 +61,16 @@ Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup 
 
 Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
 
-Tes autentikasi: `python -m unittest discover -s tests -v` (memerlukan Flask dan Werkzeug; tidak menjalankan bot).
+Tes lokal dari folder proyek, dalam environment pengujian terpisah (tidak menjalankan bot):
+
+```shell
+python -m pip install -r tests/requirements.txt
+python -m unittest discover -s tests -v
+```
 
 ## Pemeriksaan otomatis
 
-Workflow `Dashboard auth` menjalankan tes autentikasi pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot. Hasil Actions tersedia pada tab Actions repository.
+Workflow `Dashboard auth` menjalankan seluruh tes Python di `tests/` pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot atau uji browser. Hasil terbaru tersedia pada [Actions](https://github.com/H3llnn/ZEI-Flow/actions).
 
 ## Demo frontend tanpa backend
 

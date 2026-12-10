@@ -1,0 +1,52 @@
+# Status ZeiFlow
+
+Diperbarui 10 Desember 2026. Baseline kode: `0d9ba24`; perubahan dokumentasi berikutnya tidak menambah fitur runtime.
+
+## Selesai
+
+- [x] Branding ZeiFlow by Zeisss, tema gelap–lavender, logo dan nama modul/entry point.
+- [x] Repository private `H3llnn/ZEI-Flow`, commit/push, serta pengecualian konfigurasi pribadi, database, dan file kerja dari Git.
+- [x] Login dashboard lokal: password hash, secret acak, pembatasan percobaan login, penolakan auth legacy plaintext, binding loopback.
+- [x] Kompatibilitas SQLite legacy dan lokasi riwayat relatif root proyek; konflik dua database dihentikan.
+- [x] Backup/restore riwayat lewat CLI, validasi SQLite dan safety backup sebelum restore.
+- [x] Backup sebelum update installer; kegagalan backup membatalkan update.
+- [x] History lokal: timeline, pencarian, filter tanggal/sesi, reset, kondisi kosong/error/login kedaluwarsa, toolbar mobile.
+- [x] Overview lokal: total sesi/commands/hunts/battles, grafik maksimal 20 sesi terakhir, daftar tiga sesi terbaru, Refresh dan penanganan kegagalan.
+- [x] Demo standalone Overview, Profiles, History, dan pengaturan tampilan dengan data sintetis.
+- [x] CI Python 3.10/3.13 dan pemeriksaan syntax installer shell.
+
+## Bukti dan batas verifikasi
+
+| Area | Hasil terverifikasi | Belum dibuktikan |
+| --- | --- | --- |
+| Tes Python | 34 tes lokal lulus; [CI baseline sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48470347992), dua job, 19 detik | Runtime bot, instalasi dependency aplikasi penuh |
+| Dashboard | Flask, endpoint, template, JS/CSS dan Chart.js asli dengan SQLite/config sintetis; login/logout, Overview/History, navigasi; desktop dan mobile 320/390 px | Operasi akun nyata, perubahan konfigurasi pengguna, seluruh fitur setiap halaman |
+| Windows installer | Lima skenario clone/update/backup/kegagalan dengan setup stub dan Git lokal | Setup aplikasi sebenarnya, auto-install Python/Git |
+| Shell installer | `bash -n` dan pemeriksaan gate backup | Instalasi Termux dan notifikasi perangkat |
+| Source | Fork dengan atribusi dan lisensi upstream dipertahankan; audit statis fungsi/path | Implementasi independen atau jaminan kesetaraan runtime terhadap upstream |
+
+## Pekerjaan yang masih terbuka
+
+- [ ] Menyamakan tampilan halaman lain; desain Profiles dan preferensi tampilan baru masih tersedia di demo terpisah.
+- [ ] Memverifikasi instalasi dependency dan setup Windows penuh dari lingkungan bersih.
+- [ ] Memverifikasi setup login interaktif; konfigurasi pengujian selama ini sintetis.
+- [ ] Memverifikasi instalasi Termux dan notifikasi Android pada perangkat nyata.
+- [ ] Menetapkan prosedur rilis; versi masih `0.1.0-dev`, tanpa feed update ZeiFlow.
+
+Daftar ini mencatat pekerjaan tersisa, bukan persetujuan untuk menjalankan semuanya sekaligus. Lingkup berikutnya dipilih bersama pengguna.
+
+## Usulan tambahan — belum disetujui
+
+- Backup/restore melalui dashboard sebagai alternatif CLI.
+- Pemeriksaan kesehatan konfigurasi, database, dan dependency lokal.
+- Filter tanggal untuk grafik cash; grafik saat ini tetap memakai seluruh riwayat cash.
+
+## Batas perilaku saat ini
+
+- Overview memakai snapshot ketika halaman dibuka, kembali melalui navigasi, atau Refresh ditekan; tidak ada polling statistik baru.
+- Ringkasan History mencakup seluruh waktu; filter tanggal diterapkan pada sesi. SQLite sesi belum menyimpan identitas profil.
+- Status sesi “Belum tercatat selesai” tidak menjamin sesi masih aktif.
+- Restore mengharuskan aplikasi berhenti; `--confirm-stopped` adalah pernyataan pengguna, bukan deteksi proses otomatis.
+- Backup hanya melindungi riwayat SQLite; konfigurasi/token tidak ikut. Retensi backup otomatis belum tersedia.
+
+Panduan penggunaan dan batas instalasi tersedia di [README.md](README.md). Riwayat upstream tersedia di [UPSTREAM_README.md](UPSTREAM_README.md).
