@@ -18,7 +18,9 @@ tidak memerlukan CDN atau npm pada runtime.
 - Tambah/edit akun, link channel atau ID, proxy opsional dan token password
   input. Token lama tidak dikembalikan oleh API workspace. Kolom edit kosong
   mempertahankan token. Akun baru tetap berhenti setelah disimpan.
-- Detail fitur per akun: sakelar dasar dan editor JSON lanjutan. Simpan
+- Detail fitur per akun: form lengkap dikelompokkan per fitur. Boolean memakai
+  sakelar, angka memakai input numerik, teks memakai input, dan daftar memakai
+  tambah/hapus item. Kredensial disamarkan; editor JSON dihapus. Simpan
   eksplisit, penanda perubahan, dialog Simpan/Buang/Tetap. Penyimpanan saat
   akun terhubung ditolak; setelah disimpan, Mulai menerapkan perubahan.
 - Ringkasan akun/channel/fitur sebelum mulai, dengan penanda penggunaan

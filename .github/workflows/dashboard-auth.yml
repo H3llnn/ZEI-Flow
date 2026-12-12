@@ -32,3 +32,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check shell installer syntax
         run: bash -n install_zeiflow.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check typed settings form
+        run: |
+          node --check dashboard/static/js/settings-form.js
+          node --check dashboard/static/js/workspace.js
+          node tests/test_settings_form.cjs
