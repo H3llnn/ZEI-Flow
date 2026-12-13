@@ -306,6 +306,12 @@ class AccountRuntime:
             return await service.test(key, payload.get('revision'))
         raise ValueError('Tindakan proxy tidak valid.')
 
+    async def network_operation(self, service, payload):
+        if any(r['bot'] is not None or (r['task'] is not None and not r['task'].done()) for r in self.records.values()):
+            raise ValueError('Hentikan semua akun dahulu sebelum restart jaringan. Jeda saja belum cukup.')
+        service.apply(payload)
+        self.shutting_down = True
+
     async def backup_operation(self, service, identifier=None, kind='manual'):
         if any(r['bot'] is not None or (r['task'] is not None and not r['task'].done()) for r in self.records.values()):
             raise ValueError('Hentikan semua akun dahulu. Jeda saja belum cukup untuk backup atau pemulihan.')

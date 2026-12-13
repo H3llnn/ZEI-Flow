@@ -88,7 +88,17 @@ def install_command():
         print('Direktori launcher belum ada di PATH; buka melalui path di atas.')
 
 
-def serve(open_browser=True):
+def restart_launcher(local_only=False):
+    args = [sys.executable, str(ROOT / 'zeiflow_launcher.py'), '--no-browser']
+    if local_only:
+        args.append('--local')
+    if os.name == 'nt':
+        # Windows CRT execv does not quote argv entries containing spaces.
+        args = [subprocess.list2cmdline([value]) for value in args]
+    os.execv(sys.executable, args)
+
+
+def serve(open_browser=True, local_only=False):
     os.chdir(ROOT)
     from dashboard.account_store import AccountStore
     from dashboard.runtime import AccountRuntime
@@ -96,6 +106,14 @@ def serve(open_browser=True):
     from dashboard.auth import load_auth
     from werkzeug.serving import make_server
     import core.state as state
+
+    from dashboard.network import load_network, WorkspaceNetwork
+    try:
+        network_config = {'enabled': False, 'address': ''} if local_only else load_network(Path(state.CONFIG_DIR) / 'network.json')
+    except (OSError, ValueError):
+        print('Pengaturan jaringan tidak valid. Buka dengan --local untuk memperbaikinya melalui Pengaturan; akun/config lama tidak dihapus.')
+        return 1
+    bind_host = '0.0.0.0' if network_config['enabled'] else '127.0.0.1'
 
     if not load_auth(Path(state.CONFIG_DIR) / 'auth.json'):
         print('Login dashboard belum tersedia. Jalankan python zeiflow_setup.py --setup-only dahulu.')
@@ -116,7 +134,7 @@ def serve(open_browser=True):
         # Reject an occupied port before creating any bot/event-loop resources.
         probe = socket.socket()
         try:
-            probe.bind(('127.0.0.1', 8000))
+            probe.bind((bind_host, 8000))
         except OSError:
             print('Port 8000 sedang digunakan. Hentikan server dashboard lama dahulu; proses lain tidak dimatikan.')
             return 1
@@ -131,19 +149,22 @@ def serve(open_browser=True):
 
         if 'launcher_health' not in app.view_functions:
             app.add_url_rule('/api/launcher/health', 'launcher_health', lambda: {'application': 'ZeiFlow-workspace'})
-        server = make_server('127.0.0.1', 8000, app, threaded=True)
+        server = make_server(bind_host, 8000, app, threaded=True)
         from dashboard.backups import WorkspaceBackups
         from dashboard.updater import WorkspaceUpdater
         def restart_server():
             restart_requested.set()
             # Called on the update worker, not the serve_forever thread.
             server.shutdown()
+        app.config['WORKSPACE_NETWORK'] = WorkspaceNetwork(store, network_config, restart_server)
         app.config['WORKSPACE_UPDATER'] = WorkspaceUpdater(ROOT, engine, WorkspaceBackups(store.root), restart_server)
         from dashboard.shutdown import WorkspaceShutdown
         app.config['WORKSPACE_SHUTDOWN'] = WorkspaceShutdown(engine, state.save_account_stats, state.ht.end_session, server.shutdown)
         if open_browser:
             threading.Thread(target=open_dashboard, daemon=True).start()
         print('ZeiFlow siap: ' + URL + '\nAkun belum dijalankan. Gunakan tombol Mulai di dashboard.')
+        if network_config['enabled']:
+            print('Akses Wi-Fi: http://' + network_config['address'] + ':8000 (HTTP, hanya Wi-Fi tepercaya; login wajib).')
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -154,7 +175,7 @@ def serve(open_browser=True):
             engine.close()
             engine = None
             lock.close()
-            os.execv(sys.executable, [sys.executable, str(ROOT / 'zeiflow_launcher.py'), '--no-browser'])
+            restart_launcher(local_only and not app.config['WORKSPACE_NETWORK'].restarting)
         return 0
     except (OSError, ValueError):
         print('Launcher gagal membaca konfigurasi atau membuka server. File akun tidak diubah.')
@@ -179,6 +200,7 @@ def main():
     parser.add_argument('--install', action='store_true', help='Install the zeiflow shell command')
     parser.add_argument('--no-browser', action='store_true', help='Serve without opening a browser')
     parser.add_argument('--setup', action='store_true', help='Panduan setup dan shortcut tanpa reset akun')
+    parser.add_argument('--local', action='store_true', help='Paksa loopback untuk sesi ini tanpa mengubah pengaturan jaringan')
     args = parser.parse_args()
     if args.setup:
         from zeiflow_onboarding import run_guided
@@ -194,7 +216,7 @@ def main():
         except (OSError, ValueError) as error:
             print(str(error))
             return 1
-    return serve(not args.no_browser)
+    return serve(not args.no_browser, local_only=args.local)
 
 
 if __name__ == '__main__':

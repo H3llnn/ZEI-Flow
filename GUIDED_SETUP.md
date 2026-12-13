@@ -61,7 +61,8 @@ pilih **Matikan ZeiFlow** melalui dashboard. Jika Python/folder proyek dipindah,
 jalankan panduan lagi untuk memperbarui shortcut.
 
 Shortcut laptop membuka instalasi Windows sendiri. Akses dashboard HP dari laptop
-melalui Wi-Fi belum termasuk fitur ini; server tetap memakai loopback.
+melalui Wi-Fi dapat diaktifkan dari Pengaturan pada mesin HP; default instalasi
+baru tetap loopback. Lihat [WIFI_ACCESS.md](WIFI_ACCESS.md).
 
 ## Installer dan penggunaan ulang
 

@@ -13,6 +13,9 @@ from dashboard.account_store import AccountStore, ConflictError, account_key, re
 def register_workspace(app, login_required):
     @app.before_request
     def protect_update_operation():
+        network = app.config.get('WORKSPACE_NETWORK')
+        if network and network.restarting and request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            return jsonify(error='Dashboard sedang restart untuk pengaturan jaringan.'), 409
         shutdown = app.config.get('WORKSPACE_SHUTDOWN')
         if shutdown and shutdown.busy() and request.method not in ('GET', 'HEAD', 'OPTIONS') and request.path != '/api/workspace/shutdown':
             return jsonify(error='ZeiFlow sedang ditutup. Tunggu sampai proses selesai.'), 409
@@ -50,6 +53,44 @@ def register_workspace(app, login_required):
         else:
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
+
+    @app.before_request
+    def protect_network_access():
+        network = app.config.get('WORKSPACE_NETWORK')
+        if network:
+            from dashboard.network import allowed_request
+            if not allowed_request(request.remote_addr, request.host, network.effective['enabled'], network.effective['address']):
+                return jsonify(error='Akses hanya tersedia melalui alamat lokal yang diizinkan.'), 403
+            if network.effective['enabled'] and request.method not in ('GET', 'HEAD', 'OPTIONS'):
+                origin = request.headers.get('Origin')
+                if (origin and origin != request.host_url.rstrip('/')) or request.headers.get('Sec-Fetch-Site') == 'cross-site':
+                    return jsonify(error='Permintaan harus berasal dari dashboard yang sama.'), 403
+                if request.path.startswith('/api/'):
+                    try:
+                        protected_write()
+                    except PermissionError as error:
+                        return failure(error)
+
+    @app.route('/api/workspace/network', methods=['GET', 'POST'])
+    @login_required
+    def workspace_network():
+        service = app.config.get('WORKSPACE_NETWORK')
+        if service is None:
+            return jsonify(state={'managed': False, 'enabled': False, 'url': ''})
+        try:
+            if request.method == 'POST':
+                protected_write()
+                payload = request.get_json(silent=True)
+                if not isinstance(payload, dict):
+                    raise ValueError('Pengaturan jaringan diperlukan.')
+                if runtime() is None:
+                    raise ValueError('Gunakan launcher untuk mengubah akses jaringan.')
+                runtime().call(runtime().network_operation(service, payload))
+            response = jsonify(state=service.snapshot())
+            response.headers['Cache-Control'] = 'no-store'
+            return response
+        except (OSError, ValueError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
 
     @app.route('/api/workspace/report')
     @login_required

@@ -44,3 +44,5 @@ jobs:
           node tests/test_workspace_history.cjs
           node --check dashboard/static/js/problem-report.js
           node tests/test_problem_report.cjs
+          node --check dashboard/static/js/workspace-network.js
+          node tests/test_workspace_network.cjs

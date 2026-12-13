@@ -131,6 +131,7 @@ Desktop.ini
 /config/accounts.json
 /config/proxies.json
 /config/auth.json
+/config/network.json
 /config/settings.json
 /work/
 /outputs/

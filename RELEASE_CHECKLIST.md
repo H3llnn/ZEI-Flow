@@ -25,6 +25,6 @@ Diperbarui 13 Desember 2026. Belum ada tag atau GitHub Release. Nomor kandidat y
 
 Auto-install Python/Git belum diverifikasi dan bukan prasyarat dukungan kandidat. Agent tidak menguji akun Discord nyata atau layanan captcha/proxy nyata. Pengguna melaporkan runtime versi sebelumnya di Termux berhasil; pengujian fitur terbaru pada perangkat ditunda, bukan dinyatakan lulus.
 
-Backup GUI/update GUI dan Tabler sudah diimplementasikan; tidak lagi dicatat sebagai usulan tertunda. Akses LAN, shortcut terpandu, laporan masalah dan pekerjaan produk lain tetap mengikuti [PROJECT_STATUS.md](PROJECT_STATUS.md), bukan ditambahkan otomatis demi rilis.
+Backup GUI/update GUI dan Tabler sudah diimplementasikan; tidak lagi dicatat sebagai usulan tertunda. Akses LAN, shortcut terpandu dan laporan masalah sudah diimplementasikan; verifikasi perangkat dan pekerjaan produk lain tetap mengikuti [PROJECT_STATUS.md](PROJECT_STATUS.md), bukan ditambahkan otomatis demi rilis.
 
 Tandai selesai hanya dengan bukti untuk source yang sesuai atau keputusan eksplisit mengeluarkan item dari cakupan. Rincian verifikasi historis: [PHASE1.md](PHASE1.md). Panduan umum: [README.md](README.md).

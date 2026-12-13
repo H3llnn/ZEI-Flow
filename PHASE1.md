@@ -129,8 +129,8 @@ emulasi, bukan hasil perangkat Android.
 
 ## Tetap tahap berikutnya
 
-Akses laptop ke mesin HP lewat Wi-Fi, pemasangan shortcut terpandu dan laporan
-masalah masih terbuka. Backup/pemulihan/update GUI, History, Security, proxy dan
+Akses Wi-Fi, shortcut terpandu dan laporan masalah sudah ditambahkan;
+pengujian perangkat terbaru masih terbuka. Backup/pemulihan/update GUI, History, Security, proxy dan
 pengaturan sesi login telah ditambahkan; rinciannya ada pada bagian berikutnya.
 Teks backlog pada tab terkait tidak menyatakan fitur tersebut sudah aktif.
 
@@ -392,3 +392,21 @@ bukan klaim pengujian akun Discord atau akses LAN.
 Verifikasi lokal akhir: 145 tes Python3.13 (144 lulus, satu POSIX dilewati),
 delapan tes terpandu Python3.10 lulus sebelum penambahan tes POSIX; tes Node
 laporan/form/History, tautan dokumentasi dan bash -n installer lulus.
+
+
+## Akses Wi-Fi opt-in
+
+Pengaturan menyediakan izin perangkat lain, IPv4 HP dan Simpan/restart.
+Instalasi baru tetap loopback, login wajib, semua akun harus berhenti sebelum
+perubahan. Lihat [WIFI_ACCESS.md](WIFI_ACCESS.md) untuk batas HTTP, filter peer/Host,
+CSRF, pemulihan --local dan backup file network terpisah. Auth/akun/config fitur
+lama tidak direset. Network tidak dipulihkan oleh backup workspace.
+
+Uji proses nyata di checkout sementara D berhasil loopback → LAN → loopback,
+login tetap berlaku, akun menunggu Mulai dan config fixture byte-identik.
+Perbaikan quoting execv Windows dibuktikan pada path dengan spasi. Uji ini
+memakai TCP loopback, bukan perangkat Android atau akses laptop ke HP nyata.
+
+Bukti akhir jaringan: suite Python3.13 152 tes (151 lulus, satu POSIX
+dilewati di Windows), tujuh tes jaringan Python3.10, tes Node jaringan/laporan/
+form/History dan syntax JS lulus. Pengujian UI perangkat belum dilakukan.

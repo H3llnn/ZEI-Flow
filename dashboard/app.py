@@ -313,6 +313,7 @@ def debug():
     })
 
 @app.route('/api/debug_status')
+@login_required
 def debug_status():
     res = []
     for bot in state.bot_instances:

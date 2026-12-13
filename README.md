@@ -28,7 +28,7 @@ sebelum disalin; tidak mengirim laporan otomatis.
 Repository [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow) kini public.
 
 Source `d823007` lulus [CI Python 3.10/3.13](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012).
-Suite Windows Python 3.13 terbaru: 145 tes, 144 lulus dan satu tes POSIX dilewati; pemeriksaan Node juga lulus.
+Suite Windows Python 3.13 terbaru: 152 tes, 151 lulus dan satu tes POSIX dilewati; pemeriksaan Node juga lulus.
 Tes menggunakan data/transport sintetis; CI tidak menjalankan akun Discord atau browser.
 Pengguna melaporkan versi sebelumnya berjalan di Termux dan History bertambah;
 pengujian seluruh fitur terbaru pada perangkat masih ditunda.
@@ -53,6 +53,14 @@ Windows: buka `setup_zeiflow.cmd`. Panduan menawarkan backup/setup, shortcut,
 lalu membuka dashboard; tidak mereset akun/config atau menjalankan akun otomatis.
 Penggunaan harian lewat widget ZeiFlow (Termux:Widget) atau shortcut Desktop Windows.
 Petunjuk dan batas perangkat: [GUIDED_SETUP.md](GUIDED_SETUP.md).
+
+## Akses dari laptop lewat Wi-Fi
+
+Default tetap lokal. Dari dashboard HP, hentikan semua akun lalu buka
+**Pengaturan → Akses dari laptop lewat Wi-Fi**, isi IPv4 HP dan simpan/restart.
+Login tetap wajib; akun/config lama tidak direset. HTTP hanya untuk Wi-Fi
+tepercaya, bukan port forwarding internet. Petunjuk aktivasi, mematikan dan
+pemulihan `--local`: [WIFI_ACCESS.md](WIFI_ACCESS.md).
 
 ## Konfigurasi lokal
 
@@ -89,13 +97,13 @@ Pemeriksaan update upstream lama dinonaktifkan. Update workspace memakai reposit
 
 ## Autentikasi dashboard lokal
 
-Dashboard terikat pada `127.0.0.1:8000`. Setup pertama meminta username, password minimal 12 karakter, dan konfirmasi password. Password disimpan sebagai PBKDF2-SHA256 (600.000 iterasi) dengan salt acak; session secret 32 byte dibuat secara acak dan disimpan lokal bersama konfigurasi auth.
+Default instalasi baru terikat pada `127.0.0.1:8000`; akses Wi-Fi harus diaktifkan melalui Pengaturan. Setup pertama meminta username, password minimal 12 karakter, dan konfirmasi password. Password disimpan sebagai PBKDF2-SHA256 (600.000 iterasi) dengan salt acak; session secret 32 byte dibuat secara acak dan disimpan lokal bersama konfigurasi auth.
 
 Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup untuk membuat kredensial baru; konfigurasi valid tidak ditimpa saat setup ulang. File `auth.example.json` yang kosong bukan kredensial siap pakai. Jangan membagikan `config/auth.json`.
 
 Verifikasi setup login terisolasi pada Windows Python3.13.17: tujuh skenario lulus, mencakup kredensial baru, setup ulang tanpa perubahan, password pendek, konfirmasi tidak cocok, penggantian auth legacy, input EOF, dan terminal asli dengan password tidak terlihat pada output. Pengujian menggunakan konfigurasi sementara, tanpa token atau koneksi Discord; bukan verifikasi seluruh setup aplikasi.
 
-Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Ganti password dan keluarkan semua sesi tersedia pada Pengaturan. Rotasi secret signing, akses LAN, dan HTTPS belum diimplementasikan.
+Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Ganti password dan keluarkan semua sesi tersedia pada Pengaturan. Rotasi secret signing dan HTTPS belum diimplementasikan. Akses LAN tersedia secara opt-in dari Pengaturan; lihat WIFI_ACCESS.md.
 
 Koneksi HTTPS keluar dari dashboard memakai resolver DNS normal dan verifikasi sertifikat TLS aktif; override resolver/IP tetap lama serta `verify=False` sudah dilepas. Kegagalan verifikasi tidak dicoba ulang dengan TLS nonaktif. Tes menggunakan transport sintetis, bukan koneksi akun atau pemeriksaan sertifikat layanan nyata. Ini terpisah dari server dashboard lokal yang tetap memakai HTTP loopback.
 
