@@ -20,7 +20,7 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 from functools import wraps
-from dashboard.auth import load_auth, verify_password
+from dashboard.auth import load_auth, verify_password, auth_version, change_dashboard_auth
 import threading
 import time
 import json
@@ -55,13 +55,18 @@ def load_auth_config():
 auth_cfg = load_auth_config()
 # Missing/invalid configuration cannot authenticate; use a fresh process secret.
 app.secret_key = auth_cfg["secret_key"] if auth_cfg else secrets.token_hex(32)
-app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  PERMANENT_SESSION_LIFETIME=timedelta(days=30))
 
 
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if 'logged_in' not in session:
+        cfg = load_auth_config()
+        if (not session.get('logged_in') or not cfg or
+                session.get('auth_version') != auth_version(cfg) or
+                not isinstance(session.get('auth_expires'), (int, float)) or session['auth_expires'] <= time.time()):
+            session.clear()
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
@@ -118,6 +123,8 @@ def login():
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"success": False, "error": "JSON object required"}), 400
+        if not isinstance(data.get('remember', False), bool):
+            return jsonify({'success': False, 'error': 'Remember must be boolean'}), 400
         cfg = load_auth_config()
         
         if not cfg:
@@ -126,7 +133,11 @@ def login():
         if data.get('username') == cfg.get('username') and verify_password(data.get('password'), cfg['password_hash']):
             session.clear()
             session['logged_in'] = True
-            session.permanent = True
+            remember = data.get('remember', False)
+            session.permanent = remember
+            session['auth_version'] = auth_version(cfg)
+            session['auth_expires'] = time.time() + (30 * 86400 if remember else 8 * 3600)
+            session['workspace_csrf'] = secrets.token_hex(24)
             if ip in LOGIN_ATTEMPTS: del LOGIN_ATTEMPTS[ip]
             return jsonify({'success': True})
         else:
@@ -137,8 +148,39 @@ def login():
 
 @app.route('/logout')
 def logout():
-    session.pop('logged_in', None)
+    session.clear()
     return redirect(url_for('login'))
+
+
+@app.route('/api/workspace/auth', methods=['POST'])
+@login_required
+def dashboard_auth_settings():
+    csrf = session.get('workspace_csrf', '')
+    if not csrf or not secrets.compare_digest(request.headers.get('X-ZeiFlow-CSRF', ''), csrf):
+        return jsonify(error='Sesi berubah. Muat ulang halaman sebelum melanjutkan.'), 403
+    allowed, _ = check_rate_limit(request.remote_addr)
+    if not allowed:
+        return jsonify(error='Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.'), 429
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or payload.get('action') not in ('password', 'logout_all'):
+        return jsonify(error='Tindakan login tidak valid.'), 400
+    cfg = load_auth_config()
+    if not verify_password(payload.get('current_password'), cfg['password_hash']):
+        fail_login(request.remote_addr)
+        return jsonify(error='Password saat ini tidak cocok.'), 403
+    new_password = None
+    if payload['action'] == 'password':
+        new_password = payload.get('new_password')
+        if not isinstance(new_password, str) or len(new_password) < 12 or new_password != payload.get('confirmation'):
+            return jsonify(error='Password baru minimal 12 karakter dan konfirmasi harus cocok.'), 400
+    try:
+        change_dashboard_auth(AUTH_FILE, payload['current_password'], session['auth_version'], new_password)
+    except ValueError:
+        return jsonify(error='Sesi atau password berubah. Login kembali sebelum melanjutkan.'), 409
+    except OSError:
+        return jsonify(error='Gagal menyimpan pengaturan login. Kredensial lama tetap dipertahankan.'), 503
+    session.clear()
+    return jsonify(message='Password diperbarui. Login kembali di semua perangkat.' if new_password is not None else 'Seluruh sesi dashboard dicabut. Aktivitas akun tetap berjalan.', login_required=True)
 
 @app.route('/api/accounts/list')
 @login_required

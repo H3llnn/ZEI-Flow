@@ -230,4 +230,21 @@ async function shutdownApplication(){
  finally{if(!appStopped){appClosing=false;writing=false;button.disabled=false;await refresh();}}
 }
 byId('shutdown-app').addEventListener('click',shutdownApplication);
+
+
+let authBusy=false;
+async function dashboardAuthOperation(action){
+ if(authBusy)return;const form=byId('dashboard-password-form');
+ if(action==='password'&&!form.reportValidity())return;
+ const current=form.elements.current_password.value;
+ if(!current){byId('dashboard-auth-status').textContent='Isi password saat ini terlebih dahulu.';form.elements.current_password.focus();return;}
+ if(action==='password'&&form.elements.new_password.value!==form.elements.confirmation.value){byId('dashboard-auth-status').textContent='Konfirmasi password baru tidak cocok.';return;}
+ if(!confirm(action==='password'?'Ganti password dashboard dan cabut semua sesi? Kamu harus login kembali. Akun Discord tetap berjalan.':'Keluar dari seluruh perangkat, termasuk browser ini? Akun Discord tetap berjalan.'))return;
+ authBusy=true;const controls=[...document.querySelectorAll('#dashboard-password-form button,#logout-all-devices')];controls.forEach(b=>b.disabled=true);byId('dashboard-auth-status').textContent='Menyimpan pengaturan login…';
+ try{const payload={action,current_password:current};if(action==='password')Object.assign(payload,{new_password:form.elements.new_password.value,confirmation:form.elements.confirmation.value});const data=await api('/api/workspace/auth',{method:'POST',body:JSON.stringify(payload)});form.reset();byId('dashboard-auth-status').textContent=data.message;location.href='/login';}
+ catch(error){byId('dashboard-auth-status').textContent=error.message;form.elements.current_password.value='';}
+ finally{authBusy=false;controls.forEach(b=>b.disabled=false);}
+}
+byId('dashboard-password-form').addEventListener('submit',event=>{event.preventDefault();dashboardAuthOperation('password');});
+byId('logout-all-devices').addEventListener('click',()=>dashboardAuthOperation('logout_all'));
 navigate();refresh();setInterval(refresh,2500);

@@ -4,9 +4,47 @@ import hmac
 import json
 import os
 import secrets
+import tempfile
+import threading
 from pathlib import Path
 
 ITERATIONS = 600_000
+AUTH_LOCK = threading.RLock()
+
+
+def auth_version(cfg):
+    """Stable for legacy auth files; reads never migrate credentials."""
+    return cfg.get('session_version') or hashlib.sha256((cfg['secret_key'] + cfg['password_hash']).encode()).hexdigest()
+
+
+def change_dashboard_auth(path, password, expected_version, new_password=None):
+    with AUTH_LOCK:
+        cfg = load_auth(path)
+        if not cfg or not hmac.compare_digest(auth_version(cfg), expected_version):
+            raise ValueError('Sesi berubah. Login kembali sebelum melanjutkan.')
+        if not verify_password(password, cfg['password_hash']):
+            raise ValueError('Password saat ini tidak cocok.')
+        updated = dict(cfg)
+        if new_password is not None:
+            updated['password_hash'] = hash_password(new_password)
+        updated['session_version'] = secrets.token_hex(32)
+        path = Path(path)
+        backup_dir = path.parent.parent / 'backups' / 'auth'
+        backup_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with tempfile.NamedTemporaryFile(prefix='auth-', suffix='.bak', dir=backup_dir, delete=False) as backup:
+            backup.write(path.read_bytes())
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', prefix='.auth-', suffix='.tmp', dir=path.parent, delete=False) as stream:
+                temporary = Path(stream.name)
+                json.dump(updated, stream, indent=4)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+        finally:
+            if temporary and temporary.exists():
+                temporary.unlink()
+        return updated
 
 
 def hash_password(password):
@@ -46,6 +84,10 @@ def load_auth(path):
         secret = cfg.get("secret_key", "")
         if not isinstance(secret, str) or len(bytes.fromhex(secret)) != 32:
             return None
+        if 'session_version' in cfg:
+            value = cfg['session_version']
+            if not isinstance(value, str) or len(bytes.fromhex(value)) != 32:
+                return None
         return cfg
     except (OSError, ValueError, TypeError, AttributeError):
         return None

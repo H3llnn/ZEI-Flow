@@ -310,3 +310,34 @@ sintetis: exit0, stats tersimpan, end_time sesi terisi, jumlah riwayat dan byte
 konfigurasi tetap sama. Tidak ada akun Discord dijalankan. Uji penutupan
 koneksi akun memakai FakeBot. Tampilan layar akhir dan lifecycle akun nyata
 di Termux masih perlu diuji pengguna.
+
+## Pengaturan login dashboard
+
+Halaman login menyediakan Ingat perangkat ini (30 hari). Tanpa pilihan ini,
+cookie bersifat sesi browser dan masa akses dibatasi 8 jam. Batas dihitung
+sejak login, bukan diperpanjang tanpa batas oleh aktivitas. Browser tertentu
+dapat memulihkan cookie sesi setelah dibuka kembali; gunakan Logout jika
+perangkat dipakai bersama. Password tidak disimpan di localStorage.
+
+Pengaturan → Login dashboard menyediakan Ganti password dan Keluar semua
+perangkat. Keduanya membutuhkan password saat ini, CSRF dan konfirmasi;
+percobaan password salah memakai pembatasan login yang sama. Password baru
+minimal 12 karakter dan harus sama dengan konfirmasi. Seluruh sesi, termasuk
+browser yang melakukan perubahan, dicabut. Akun Discord tidak dihentikan.
+
+Pencabutan memakai versi sesi yang diperiksa terhadap auth.json pada setiap
+request terproteksi. Berkas auth legacy tidak dimigrasikan saat dibaca/login;
+versi lama diturunkan di memori. Sesi browser versi sebelum perubahan ini
+memerlukan login sekali lagi. Username, secret signing dan kolom auth tambahan
+dipertahankan saat perubahan; password di-hash dengan salt baru. Berkas auth
+sebelumnya dicadangkan secara lokal di backups/auth sebelum atomic replace.
+Backup ini sensitif dan tidak dimasukkan dalam backup workspace yang dipulihkan
+melalui web. Tidak ada akun/config/proxy/history yang ditulis oleh fitur login.
+
+Verifikasi: 133 tes Python lulus (3.13) dan enam tes sesi juga lulus di 3.10.
+Dua klien Flask membuktikan logout-all/password change mencabut semua sesi;
+remember/tanpa remember menghasilkan cookie berbeda; sesi kedaluwarsa/legacy,
+CSRF salah/password salah/konfirmasi invalid ditolak; metadata dan file lain
+serta auth lama saat penulisan gagal tetap dipertahankan. Syntax JavaScript
+serta regresi History/form/copy lulus. Tampilan fisik dan pengujian browser
+HP/laptop pengguna belum dilakukan pada fitur ini.

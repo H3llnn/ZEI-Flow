@@ -365,6 +365,7 @@
                 max-width: 440px;
             }
         }
+    .remember-device{display:flex;align-items:center;gap:9px;color:#d8cbe4;font-size:12px;margin:14px 0 6px;cursor:pointer}.remember-device input{accent-color:#c995ff;width:18px;height:18px}.remember-hint{display:block;color:#b4aebe;font-size:11px;line-height:1.6;margin-bottom:10px}
     </style>
     <link rel="icon" href="/static/assets/zeiflow/favicon.ico">
     <link rel="stylesheet" href="/static/css/zeiflow-brand.css?v=1">
@@ -392,6 +393,8 @@
                     <input type="password" id="password" placeholder=" " required autocomplete="current-password">
                     <label for="password">Password</label>
                 </div>
+                <label class="remember-device"><input type="checkbox" id="remember-device"> Ingat perangkat ini selama 30 hari</label>
+                <small class="remember-hint">Pakai hanya di perangkat pribadi. Tanpa pilihan ini, sesi dibatasi 8 jam.</small>
                 <button type="submit" id="loginBtn">Authenticate</button>
             </form>
         </div>
@@ -431,7 +434,7 @@
             fetch('/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: u, password: p })
+                body: JSON.stringify({ username: u, password: p, remember: document.getElementById('remember-device').checked })
             })
                 .then(r => r.json())
                 .then(data => {
