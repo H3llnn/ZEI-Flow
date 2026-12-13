@@ -82,3 +82,10 @@ Rollback source berbeda dari restore database: gunakan commit yang dicatat sebel
 ## Bukti dan keterbatasan
 
 Tes otomatis dan uji fixture tidak menjamin nol bug. Periksa [PROJECT_STATUS.md](PROJECT_STATUS.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), serta [RELEASE_NOTES.md](RELEASE_NOTES.md). Uji perangkat nyata ditunda oleh pengguna; Android/Termux tidak dinyatakan didukung oleh kandidat ini.
+
+
+## Panduan dan shortcut terbaru
+
+Buka `setup_zeiflow.cmd` dari folder checkout untuk setup terpandu dan pembuatan
+shortcut Desktop tanpa reset akun/config. Panduan menggunakan `.venv` bila ada;
+Python/Git tetap prasyarat manual. Lihat [GUIDED_SETUP.md](GUIDED_SETUP.md).

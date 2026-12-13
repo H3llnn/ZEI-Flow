@@ -178,7 +178,15 @@ def main():
     parser = argparse.ArgumentParser(description='ZeiFlow local workspace')
     parser.add_argument('--install', action='store_true', help='Install the zeiflow shell command')
     parser.add_argument('--no-browser', action='store_true', help='Serve without opening a browser')
+    parser.add_argument('--setup', action='store_true', help='Panduan setup dan shortcut tanpa reset akun')
     args = parser.parse_args()
+    if args.setup:
+        from zeiflow_onboarding import run_guided
+        try:
+            return run_guided()
+        except (OSError, ValueError, EOFError, KeyboardInterrupt, subprocess.TimeoutExpired):
+            print('Panduan belum selesai. Akun/config tidak direset; lihat GUIDED_SETUP.md.')
+            return 1
     if args.install:
         try:
             install_command()

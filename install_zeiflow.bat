@@ -174,10 +174,10 @@ if errorlevel 1 (
     exit /b 1
 )
 
-%PY_CMD% zeiflow_launcher.py
+%PY_CMD% zeiflow_onboarding.py --finish-setup
 if errorlevel 1 (
     popd
-    echo  [X] Dashboard launch failed. Existing account files were preserved.
+    echo  [X] Guided shortcut/dashboard step failed. Existing account files were preserved.
     pause
     exit /b 1
 )

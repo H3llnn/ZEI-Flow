@@ -24,7 +24,7 @@ Keputusan desain: [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Audit struktur upstream: [
 ## Bukti verifikasi
 
 - Source `d8230077ef22a80103d54cd2f0201acc69cac617`: [CI sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012), kedua job Python 3.10/3.13. Workflow menjalankan tes Python, syntax shell, syntax JavaScript dan tes form/History Node; tidak menjalankan akun Discord atau browser.
-- Pengujian lokal terakhir: 133 tes Python lulus pada Python 3.13; enam tes sesi dashboard juga lulus pada Python 3.10. Bukti fitur sebelumnya menggunakan fixture konfigurasi, SQLite dan transport sintetis, dijelaskan pada PHASE1.
+- Pengujian lokal terbaru: 145 tes pada Windows Python 3.13, 144 lulus dan satu tes POSIX dilewati. Delapan tes setup/shortcut juga lulus pada Python 3.10 sebelum penambahan tes POSIX; tes Windows COM memakai Desktop sementara di D. Bukti fitur sebelumnya menggunakan fixture konfigurasi, SQLite dan transport sintetis, dijelaskan pada PHASE1.
 - Launcher shutdown diuji sebagai proses nyata dengan HTTP loopback dan data sintetis. Updater diuji dengan Git lokal nyata dan setup sintetis; restart melalui exec pada perangkat belum dibuktikan.
 - Pengguna melaporkan versi sebelumnya berjalan di Termux, dashboard dapat login, akun tetap tersimpan, serta History/statistik bertambah. Ini bukan verifikasi setiap fitur terbaru atau seluruh modul upstream.
 - Inspeksi browser fitur terbaru terhambat timeout alat. Tes sintetis tidak menggantikan pemeriksaan visual/perangkat.
@@ -34,7 +34,7 @@ Keputusan desain: [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Audit struktur upstream: [
 
 - [ ] Pengujian perangkat terbaru: form, proxy, Security, History, backup/restore, update/restart, shutdown, login dan sesi. Pengguna menunda pengujian perangkat.
 - [ ] Akses dashboard HP dari laptop melalui Wi-Fi secara opt-in; default sekarang hanya 127.0.0.1. Browser laptop dapat menjalankan instalasi Windows tersendiri.
-- [ ] Onboarding dan shortcut terpandu Windows/HP agar instalasi awal lebih praktis.
+- [x] Setup/shortcut terpandu Windows dan Termux, backup sebelum setup, widget Termux dan Desktop .lnk. Petunjuk ada di GUIDED_SETUP.md; pengujian widget/klik shortcut pada perangkat pengguna masih tertunda.
 - [x] Laporan masalah lokal dengan pratinjau dan penanda kredensial [DISAMARKAN]; hanya informasi diagnosis yang diizinkan, salin atas tindakan pengguna. Pengujian clipboard perangkat masih tertunda.
 - [ ] Penyempurnaan notifikasi sesuai desain dan salin fitur ke beberapa tujuan sekaligus.
 - [ ] Verifikasi reconnect/retry dan ketahanan saat layar terkunci; keberadaan mekanisme lama bukan bukti seluruh skenario lulus.

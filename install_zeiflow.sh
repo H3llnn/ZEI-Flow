@@ -201,10 +201,9 @@ fi
 
 info "Starting setup (--setup-only)"
 "$PY_CMD" zeiflow_setup.py --setup-only || fail "Setup failed"
-"$PY_CMD" zeiflow_launcher.py --install || fail "Launcher installation failed"
 
 echo
 ok "ZeiFlow installed successfully"
 echo -e "${CYAN}Location:${RESET} $INSTALL_DIR"
-echo -e "${CYAN}Run:${RESET} zeiflow"
-"$PY_CMD" zeiflow_launcher.py || fail "Dashboard launch failed"
+echo -e "${CYAN}Run:${RESET} python zeiflow_launcher.py (atau zeiflow setelah shortcut dipasang)"
+"$PY_CMD" zeiflow_onboarding.py --finish-setup || fail "Guided shortcuts/dashboard step failed; existing configuration was not reset"

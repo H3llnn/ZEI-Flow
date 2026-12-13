@@ -28,7 +28,7 @@ sebelum disalin; tidak mengirim laporan otomatis.
 Repository [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow) kini public.
 
 Source `d823007` lulus [CI Python 3.10/3.13](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012).
-Tes lokal terakhir: 133 tes Python pada Python 3.13, ditambah pemeriksaan Node.
+Suite Windows Python 3.13 terbaru: 145 tes, 144 lulus dan satu tes POSIX dilewati; pemeriksaan Node juga lulus.
 Tes menggunakan data/transport sintetis; CI tidak menjalankan akun Discord atau browser.
 Pengguna melaporkan versi sebelumnya berjalan di Termux dan History bertambah;
 pengujian seluruh fitur terbaru pada perangkat masih ditunda.
@@ -45,6 +45,14 @@ Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko 
 Dashboard aktif memakai [Tabler 1.8.2 lokal](dashboard/static/vendor/tabler/README.md), tanpa CDN pada workspace.
 
 Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks sekunder `#B4AEBE`, aksen `#C995FF`, gradasi `#D0A1FF` ke `#A56BEF`.
+
+## Setup dan shortcut terpandu
+
+Termux: jalankan `python zeiflow_onboarding.py` dari folder proyek.
+Windows: buka `setup_zeiflow.cmd`. Panduan menawarkan backup/setup, shortcut,
+lalu membuka dashboard; tidak mereset akun/config atau menjalankan akun otomatis.
+Penggunaan harian lewat widget ZeiFlow (Termux:Widget) atau shortcut Desktop Windows.
+Petunjuk dan batas perangkat: [GUIDED_SETUP.md](GUIDED_SETUP.md).
 
 ## Konfigurasi lokal
 

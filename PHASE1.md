@@ -102,7 +102,7 @@ python zeiflow_launcher.py
 
 `zeiflow.cmd` mengutamakan `.venv\Scripts\python.exe` bila tersedia. Jika
 environment memiliki nama lain, aktifkan environment itu dahulu.
-Shortcut Desktop dan layanan Windows belum ditambahkan pada tahap ini.
+Shortcut Desktop kini tersedia melalui panduan GUIDED_SETUP.md. Layanan Windows belum ditambahkan.
 
 ## Bukti pengujian dan batasnya
 
@@ -367,3 +367,28 @@ Salin. Gejala dan langkah reproduksi ditambahkan pengguna saat membagikan lapora
 Tes Python menggunakan kredensial sintetis dan membandingkan byte config;
 tes Node memeriksa urutan pratinjau/salin, kegagalan request dan fallback clipboard.
 Tampilan dan clipboard pada HP/laptop nyata masih perlu diverifikasi.
+
+
+## Setup dan shortcut terpandu
+
+Lihat [GUIDED_SETUP.md](GUIDED_SETUP.md). Entry point baru
+`python zeiflow_onboarding.py`, `setup_zeiflow.cmd`, atau launcher `--setup`
+menawarkan setup-only, shortcut dan membuka dashboard secara terpisah.
+Config yang sudah ada dicadangkan sebelum setup; key/nilai lama tetap mengikuti
+aturan pelestarian engine setup. Akun tidak otomatis dijalankan.
+
+Termux memasang perintah zeiflow dan skrip ~/.shortcuts/ZeiFlow untuk
+Termux:Widget, tanpa memasang widget/boot service otomatis. Windows membuat
+ZeiFlow.lnk melalui WScript.Shell, dengan interpreter aktif dan path terpisah
+dari kode PowerShell. File shortcut asing tidak ditimpa. Installer lama
+meneruskan --finish-setup setelah setup-only sukses agar dependency tidak
+setup dua kali. Dashboard Pengaturan memuat petunjuk kedua platform.
+
+Tes memakai config sintetis, shortcut Windows COM asli di folder sementara D,
+dan wrapper Termux di folder sintetis. Widget/perangkat, klik shortcut Desktop
+pengguna dan instalasi dependency penuh versi ini masih perlu diverifikasi;
+bukan klaim pengujian akun Discord atau akses LAN.
+
+Verifikasi lokal akhir: 145 tes Python3.13 (144 lulus, satu POSIX dilewati),
+delapan tes terpandu Python3.10 lulus sebelum penambahan tes POSIX; tes Node
+laporan/form/History, tautan dokumentasi dan bash -n installer lulus.
