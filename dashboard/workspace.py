@@ -48,6 +48,24 @@ def register_workspace(app, login_required):
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
 
+    @app.route('/api/workspace/security')
+    @login_required
+    def workspace_security():
+        try:
+            if runtime():
+                accounts = runtime().call(runtime().security_snapshot())
+            else:
+                accounts = []
+                for account in store().document()['accounts']:
+                    key = account_key(account)
+                    accounts.append({'id': key, 'name': account.get('name', 'Akun'), 'status': 'stopped',
+                                     'reason': 'Launcher belum aktif; status runtime tidak tersedia.',
+                                     'security_hold': False, 'monitoring_enabled': store().settings(key).get('security', {}).get('enabled', True),
+                                     'counters': {'warnings': None, 'bans': None, 'captchas': None}, 'events': [], 'observed': False})
+            return jsonify(accounts=accounts, managed=runtime() is not None)
+        except (OSError, ValueError, KeyError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
     @app.route('/api/workspace/update', methods=['GET', 'POST'])
     @login_required
     def workspace_update():

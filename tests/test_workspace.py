@@ -168,6 +168,34 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_security_monitor_is_read_only_and_does_not_expose_secrets(self):
+        cfg = self.store.settings(self.key)
+        cfg['security'].update(webhook={'url':'private-webhook'},captcha_solver={'service':'private-provider','api_key':'private-provider-key'})
+        self.store.save_settings(self.key,cfg,revision(self.store.settings(self.key)))
+        self.engine.call(self.engine.control('start',[self.key]))
+        self.wait_status('running')
+        before={p.name:p.read_bytes() for p in self.root.glob('*.json')}
+        bot=FakeBot.instances[0]
+        self.state.account_stats['12345']={'warnings_detected':2,'bans_detected':1,'captchas_solved':3,'current_captcha':{'secret':'private-challenge'}}
+        original_logs=self.state.command_logs
+        self.state.command_logs=[{'bot_id':'12345','type':'ALARM','time':'12:00:00','message':'synthetic-secret-one private-provider-key private-webhook'},
+                                 {'bot_id':'other','type':'ALARM','time':'12:01:00','message':'other-account'}]
+        self.addCleanup(setattr,self.state,'command_logs',original_logs)
+        bot.paused=True
+        bot.throttle_until=float('inf')
+        rows=self.engine.call(self.engine.security_snapshot())
+        self.assertTrue(rows[0]['security_hold'])
+        self.assertEqual(rows[0]['status'],'attention')
+        self.assertEqual(rows[0]['counters'],{'warnings':2,'bans':1,'captchas':3})
+        self.assertEqual(len(rows[0]['events']),1)
+        serialized=json.dumps(rows)
+        for secret in ('synthetic-secret-one','private-provider','private-webhook','private-challenge','other-account'):
+            self.assertNotIn(secret,serialized)
+        self.assertIsNone(rows[1]['counters']['warnings'])
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.glob('*.json')})
+        self.engine.call(self.engine.control('stop',[self.key]))
+        self.assertEqual(self.engine.call(self.engine.security_snapshot())[0]['counters']['warnings'],2)
+
     def test_backup_rejected_while_account_connected(self):
         from dashboard.backups import WorkspaceBackups
         self.engine.call(self.engine.control('start', [self.key]))
@@ -282,6 +310,17 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_security_monitor_requires_login_and_keeps_config_unchanged(self):
+        self.assertEqual(self.client.get('/api/workspace/security').status_code,302)
+        self.authenticate()
+        before={p.name:p.read_bytes() for p in self.root.glob('*.json')}
+        response=self.client.get('/api/workspace/security')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(len(response.json['accounts']),2)
+        self.assertIsNone(response.json['accounts'][0]['counters']['captchas'])
+        self.assertNotIn('synthetic-secret',json.dumps(response.json))
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.glob('*.json')})
+
     def test_updater_api_requires_csrf_and_blocks_mutations_when_busy(self):
         from unittest.mock import Mock
         data = self.authenticate()

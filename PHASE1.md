@@ -226,3 +226,32 @@ Tes Node mencakup filter/query, agregasi, grafik, escaping, controller DOM
 sintetis, pagination, isolasi cash/sesi, empty/error dan respons berbalapan.
 Alat browser timeout saat menyambung; inspeksi visual perangkat belum lulus
 atau diklaim. Fixture preview di work/history-tabler-check memakai data contoh.
+
+## Pemantauan Security di Tabler
+
+Pengaturan kini memuat panel Pemantauan Security untuk seluruh akun,
+Refresh dan pembaruan otomatis setiap 5 detik hanya saat halaman Pengaturan
+terbuka. Panel menampilkan status runtime, pemantauan aktif/nonaktif, statistik
+warning/ban/captcha tersimpan dan maksimal 10 kejadian keamanan dari log proses.
+Tautan lama /legacy#security diganti panel lokal ini.
+
+Endpoint GET /api/workspace/security membutuhkan login dan mengembalikan
+field monitoring yang dibatasi. Tidak memanggil provider, webhook, solver,
+verifikasi captcha atau mengirim pesan Discord. Token, konfigurasi layanan,
+URL challenge dan isi pesan mentah tidak dikirim oleh endpoint ini. Nama
+kejadian bersifat kategori, bukan salinan pesan. Belum ada statistik ditulis
+Belum tersedia, bukan nol/aman. Setelah koneksi dihentikan, statistik terakhir
+pada proses yang sama tetap dapat ditampilkan. Log bukan riwayat keamanan
+persisten lintas restart. Nol tidak menjamin akun bebas risiko.
+
+Pembacaan tidak menyimpan ulang settings.json, settings per akun, proxy atau
+auth. Tombol Buka Detail akun memakai alur pengaturan/manual acknowledgement
+yang sudah ada; monitor tidak otomatis melepas jeda atau mengubah keamanan.
+Kegagalan request menghapus snapshot panel dan menandai status belum diketahui.
+
+Verifikasi: 108 tes Python lokal lulus pada environment 3.13, ditambah syntax
+workspace.js dan regresi Node History/form/salin fitur. Tes Security memeriksa
+login wajib, data belum tersedia, perbedaan akun, statistik setelah Stop,
+penghilangan kredensial dan pembandingan byte seluruh JSON konfigurasi sebelum/
+sesudah pembacaan. Tampilan langsung serta notifikasi Termux versi ini masih
+perlu diuji pada perangkat; tidak diklaim lulus dari tes sintetis.

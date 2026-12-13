@@ -64,6 +64,7 @@ class AccountRuntime:
     async def _ready_check(self, key, bot):
         import core.state as state
         record = self._record(key)
+        record['security_uid'] = str(bot.user.id)
         try:
             for identifier in self.store.find(key)['channels']:
                 channel = bot.get_channel(int(identifier))
@@ -84,6 +85,32 @@ class AccountRuntime:
         record['baseline_hunt'] = stats.get('session_hunt_count', 0)
         record['baseline_battle'] = stats.get('session_battle_count', 0)
         return True
+
+    async def security_snapshot(self):
+        import core.state as state
+        rows = await self.snapshot()
+        for row in rows:
+            record = self._record(row['id'])
+            bot = record['bot']
+            if bot is not None and bot.user:
+                record['security_uid'] = str(bot.user.id)
+            uid = record.get('security_uid')
+            stats = state.account_stats.get(uid) if uid else None
+            cfg = self.store.settings(row['id']).get('security', {})
+            # Return only explicit monitoring fields. Never return message bodies,
+            # challenge URLs, provider keys, tokens or webhook configuration.
+            events = []
+            titles = {'ALARM': 'Peringatan keamanan', 'SECURITY': 'Kejadian keamanan'}
+            for entry in state.command_logs:
+                if uid and str(entry.get('bot_id')) == uid and entry.get('type') in titles:
+                    events.append({'time': str(entry.get('time', ''))[:30], 'title': titles[entry['type']]})
+                    if len(events) == 10:
+                        break
+            row.update(monitoring_enabled=cfg.get('enabled', True),
+                       counters={key: stats.get(source, 0) if stats is not None else None for key, source in
+                                 [('warnings', 'warnings_detected'), ('bans', 'bans_detected'), ('captchas', 'captchas_solved')]},
+                       events=events, observed=stats is not None)
+        return [{key: row[key] for key in ('id', 'name', 'status', 'reason', 'security_hold', 'monitoring_enabled', 'counters', 'events', 'observed')} for row in rows]
 
     async def _run(self, key, account, config):
         import core.state as state
