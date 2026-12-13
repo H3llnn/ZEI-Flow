@@ -28,7 +28,7 @@ sebelum disalin; tidak mengirim laporan otomatis.
 Repository [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow) kini public.
 
 Source `d823007` lulus [CI Python 3.10/3.13](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012).
-Suite Windows Python 3.13 terbaru: 152 tes, 151 lulus dan satu tes POSIX dilewati; pemeriksaan Node juga lulus.
+Suite Python dan pemeriksaan Node menggunakan fixture sintetis; rincian hasil tiap tahap ada di PHASE1.md.
 Tes menggunakan data/transport sintetis; CI tidak menjalankan akun Discord atau browser.
 Pengguna melaporkan versi sebelumnya berjalan di Termux dan History bertambah;
 pengujian seluruh fitur terbaru pada perangkat masih ditunda.
@@ -61,6 +61,13 @@ Default tetap lokal. Dari dashboard HP, hentikan semua akun lalu buka
 Login tetap wajib; akun/config lama tidak direset. HTTP hanya untuk Wi-Fi
 tepercaya, bukan port forwarding internet. Petunjuk aktivasi, mematikan dan
 pemulihan `--local`: [WIFI_ACCESS.md](WIFI_ACCESS.md).
+
+## Notifikasi masalah akun
+
+Panel **Notifikasi** menampilkan masalah aktif dan tombol Detail akun. Masalah
+berulang dibatasi per akun/jenis/kanal; ketukan notifikasi Termux membuka Detail
+setelah login, tanpa menjalankan akun. Windows native tetap memakai backend lama.
+Pengaturan lama dipertahankan; batas perangkat dan pengujian: [NOTIFICATIONS.md](NOTIFICATIONS.md).
 
 ## Konfigurasi lokal
 

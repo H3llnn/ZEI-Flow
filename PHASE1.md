@@ -410,3 +410,22 @@ memakai TCP loopback, bukan perangkat Android atau akses laptop ke HP nyata.
 Bukti akhir jaringan: suite Python3.13 152 tes (151 lulus, satu POSIX
 dilewati di Windows), tujuh tes jaringan Python3.10, tes Node jaringan/laporan/
 form/History dan syntax JS lulus. Pengujian UI perangkat belum dilakukan.
+
+
+## Notifikasi masalah dan Detail akun
+
+Lihat [NOTIFICATIONS.md](NOTIFICATIONS.md). Registry memori milik runtime dibagi
+ke bot akun untuk dedup sistem/bunyi/webhook. Varian pesan verifikasi tidak
+menghasilkan alert berulang, ban dapat eskalasi, pemulihan/ack manual membuka
+kesempatan notifikasi kejadian baru. Tidak mengubah deteksi/solver atau config.
+
+Workspace snapshot menyediakan notifikasi allowlist. Panel atas memakai teks DOM,
+tombol Detail dan toast ringkasan baru; offline tidak menyatakan masalah pulih.
+Hash #akun/acc_... tervalidasi dan dipertahankan melalui login. Termux memakai ID
+stabil, --alert-once dan action URL lokal aman; native Windows mencantumkan URL
+teks dan panel dashboard menyediakan tombol Detail.
+
+Suite Python3.13 sebelum tes webhook tambahan: 160 tes (159 lulus, satu POSIX
+skip). Empat belas tes notifikasi fokus lulus pada Python3.10, termasuk webhook
+mock tambahan. Tes Node notifikasi, jaringan, laporan, form dan History lulus.
+Inspeksi visual/ketukan Termux dan notifikasi Windows nyata belum dilakukan.

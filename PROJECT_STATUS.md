@@ -24,7 +24,7 @@ Keputusan desain: [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Audit struktur upstream: [
 ## Bukti verifikasi
 
 - Source `d8230077ef22a80103d54cd2f0201acc69cac617`: [CI sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012), kedua job Python 3.10/3.13. Workflow menjalankan tes Python, syntax shell, syntax JavaScript dan tes form/History Node; tidak menjalankan akun Discord atau browser.
-- Pengujian lokal terbaru: 152 tes pada Windows Python 3.13, 151 lulus dan satu tes POSIX dilewati. Tujuh tes jaringan/restart juga lulus pada Python 3.10. Delapan tes setup/shortcut juga lulus pada Python 3.10 sebelum penambahan tes POSIX; tes Windows COM memakai Desktop sementara di D. Bukti fitur sebelumnya menggunakan fixture konfigurasi, SQLite dan transport sintetis, dijelaskan pada PHASE1.
+- Pengujian lokal terbaru: Suite Windows Python 3.13 sebelum tes webhook tambahan: 160 tes, 159 lulus dan satu tes POSIX dilewati. Empat belas tes notifikasi tambahan/fokus lulus pada Python 3.10. Tujuh tes jaringan/restart juga lulus pada Python 3.10. Delapan tes setup/shortcut juga lulus pada Python 3.10 sebelum penambahan tes POSIX; tes Windows COM memakai Desktop sementara di D. Bukti fitur sebelumnya menggunakan fixture konfigurasi, SQLite dan transport sintetis, dijelaskan pada PHASE1.
 - Launcher shutdown diuji sebagai proses nyata dengan HTTP loopback dan data sintetis. Updater diuji dengan Git lokal nyata dan setup sintetis; restart melalui exec pada perangkat belum dibuktikan.
 - Pengguna melaporkan versi sebelumnya berjalan di Termux, dashboard dapat login, akun tetap tersimpan, serta History/statistik bertambah. Ini bukan verifikasi setiap fitur terbaru atau seluruh modul upstream.
 - Inspeksi browser fitur terbaru terhambat timeout alat. Tes sintetis tidak menggantikan pemeriksaan visual/perangkat.
@@ -36,7 +36,8 @@ Keputusan desain: [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Audit struktur upstream: [
 - [x] Akses IPv4 privat opt-in melalui Pengaturan, login wajib, default instalasi baru tetap loopback; restart memerlukan akun berhenti. Lihat WIFI_ACCESS.md. Pengujian HP–laptop nyata masih tertunda.
 - [x] Setup/shortcut terpandu Windows dan Termux, backup sebelum setup, widget Termux dan Desktop .lnk. Petunjuk ada di GUIDED_SETUP.md; pengujian widget/klik shortcut pada perangkat pengguna masih tertunda.
 - [x] Laporan masalah lokal dengan pratinjau dan penanda kredensial [DISAMARKAN]; hanya informasi diagnosis yang diizinkan, salin atas tindakan pengguna. Pengujian clipboard perangkat masih tertunda.
-- [ ] Penyempurnaan notifikasi sesuai desain dan salin fitur ke beberapa tujuan sekaligus.
+- [x] Notifikasi masalah dengan dedup per akun/jenis/kanal, panel Detail di dashboard dan deep link Termux; lihat NOTIFICATIONS.md. Ketukan/visual perangkat belum diuji.
+- [ ] Salin fitur ke beberapa tujuan sekaligus.
 - [ ] Verifikasi reconnect/retry dan ketahanan saat layar terkunci; keberadaan mekanisme lama bukan bukti seluruh skenario lulus.
 - [ ] Peninjauan kandidat terbaru, pengemasan ulang dan persetujuan sebelum tag/GitHub Release.
 

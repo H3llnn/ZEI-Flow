@@ -8,6 +8,8 @@ from dashboard.account_store import account_key
 
 class AccountRuntime:
     def __init__(self, store, bot_factory=None):
+        from utils.problem_notices import NoticeRegistry
+        self.notice_registry = NoticeRegistry()
         self.store = store
         self.bot_factory = bot_factory
         self.loop = asyncio.new_event_loop()
@@ -47,6 +49,8 @@ class AccountRuntime:
                 else:
                     status = 'paused' if record['manual_pause'] else 'running'
             logs = [entry for entry in state.command_logs if uid and str(entry.get('bot_id')) == uid]
+            if status not in ('attention', 'connecting', 'stopping') and not record['security_hold']:
+                self.notice_registry.resolve(key)
             if stats:
                 record['hunt'] = max(0, stats.get('session_hunt_count', 0) - record['baseline_hunt'])
                 record['battle'] = max(0, stats.get('session_battle_count', 0) - record['baseline_battle'])
@@ -54,6 +58,7 @@ class AccountRuntime:
                            'enabled': account.get('enabled', True), 'status': status,
                            'reason': reason, 'channels': account.get('channels', []),
                            'security_hold': record['security_hold'],
+                           'notice_kind': 'ban' if self.notice_registry.has(key, 'ban') else None,
                            'channel': record.get('channel_name') or str(account.get('channels', ['—'])[0] if account.get('channels') else '—'),
                            'server': record.get('server_name', ''),
                            'hunt': record['hunt'], 'battle': record['battle'],
@@ -131,6 +136,9 @@ class AccountRuntime:
                 factory = self.bot_factory
                 extra = {}
             bot = factory(token=account['token'], channels=account['channels'], managed_config=config, **extra)
+            bot.workspace_account_id = key
+            bot.workspace_account_name = account.get('name', 'Akun')
+            bot.workspace_notice_registry = self.notice_registry
             bot.paused = True
             bot._managed_ready_check = lambda instance: self._ready_check(key, instance)
             record['bot'] = bot
@@ -256,6 +264,7 @@ class AccountRuntime:
                 state.account_stats.get(str(bot.user.id), {}).update(current_captcha=None)
         record.update(security_hold=False, status='paused' if bot else 'stopped',
                       manual_pause=bool(bot), reason='', last='Penanganan manual dikonfirmasi; aktivitas belum dilanjutkan')
+        self.notice_registry.resolve(key)
 
     async def save_account(self, payload):
         key = payload.get('id')

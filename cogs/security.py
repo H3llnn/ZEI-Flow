@@ -98,11 +98,20 @@ class Security(commands.Cog):
             return
         sec_cfg = self.bot.config.get('security', {})
         notif_cfg = sec_cfg.get('notifications', {})
+        channel = 'mobile' if self.bot.is_mobile else 'desktop'
+        if not notif_cfg.get(channel, {}).get('enabled', True):
+            return
+        from utils.problem_notices import prepare_notice, termux_action
+        notice = prepare_notice(self, message)
+        if notice is None:
+            return
+        message = notice['message']
         if self.bot.is_mobile:
             mobile = notif_cfg.get('mobile', {})
             if mobile.get('enabled', True):
                 try:
-                    _run_termux_command(['termux-notification', '--title', str(self.notification_title), '--content', str(message)])
+                    _run_termux_command(['termux-notification', '--title', notice['title'], '--content', str(message),
+                                         '--id', notice['id'], '--alert-once', '--action', termux_action(notice['url'])])
                     vib = mobile.get('vibrate', {})
                     if vib.get('enabled', True):
                         duration = int(vib.get('time', 0.5) * 1000)
@@ -122,7 +131,7 @@ class Security(commands.Cog):
         desktop = notif_cfg.get('desktop', {})
         if desktop.get('enabled', True):
             try:
-                notification.notify(title=self.notification_title, message=message, timeout=10)
+                notification.notify(title=notice['title'], message=message + '\nDetail: ' + notice['url'], timeout=10)
             except:
                 pass
 
@@ -132,6 +141,10 @@ class Security(commands.Cog):
         if not wh_cfg.get('enabled', True): return
         url = wh_cfg.get('url')
         if not url: return
+        from utils.problem_notices import registry_for
+        kind = 'ban' if 'ban' in str(title).lower() else 'verification'
+        if not registry_for(self).claim(getattr(self.bot, 'workspace_account_id', 'legacy'), kind, 'webhook'):
+            return
         payload = {
             "content": "@everyone @here",
             "embeds": [{
@@ -150,7 +163,14 @@ class Security(commands.Cog):
         except:
             pass
 
-    async def play_beep(self):
+    async def play_beep(self, problem='verification'):
+        from utils.problem_notices import registry_for
+        registry = registry_for(self)
+        key = getattr(self.bot, 'workspace_account_id', 'legacy')
+        if problem == 'verification' and registry.has(key, 'ban'):
+            return
+        if not registry.claim(key, problem, 'sound'):
+            return
         def _play():
             if not os.path.exists(self.beep_file):
                 return
@@ -333,7 +353,7 @@ class Security(commands.Cog):
         if self._contains_keyword(text_to_check, self.ban_keywords):
             self.bot.paused = True
             self.bot.log("ALARM", "BAN DETECTED!")
-            await self.play_beep()
+            await self.play_beep('ban')
             self._show_desktop_notification("Ban detected!")
             self._send_webhook("BAN DETECTED", f"Message:\n{content}")
             return

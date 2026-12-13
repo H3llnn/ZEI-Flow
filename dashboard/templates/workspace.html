@@ -12,6 +12,7 @@
   <script src="/static/js/workspace-history.js" defer></script>
   <script src="/static/js/problem-report.js" defer></script>
   <script src="/static/js/workspace-network.js" defer></script>
+  <script src="/static/js/workspace-notices.js" defer></script>
   <script src="/static/js/workspace.js" defer></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
   <div class="workspace"><header class="topbar">
     <a class="mobile-brand" href="#beranda"><img src="/static/assets/zeiflow/zeiflow-icon-192.png" alt="">ZeiFlow</a>
     <span class="breadcrumb">Ruang kerja / <strong id="page-name">Beranda</strong></span>
-    <div class="host" id="host"><span>Memuat perangkat…</span></div><span class="connection" id="connection-label"><span class="dot"></span>Menghubungkan…</span>
+    <details class="notification-center"><summary aria-label="Notifikasi akun">Notifikasi <span id="notification-count">0</span></summary><section id="notification-list" aria-label="Masalah yang memerlukan tindakan"><p>Memuat status akun…</p></section></details><div class="host" id="host"><span>Memuat perangkat…</span></div><span class="connection" id="connection-label"><span class="dot"></span>Menghubungkan…</span>
   </header><main>
     <div class="offline-banner" id="connection-banner" role="status" hidden></div>
     <div class="offline-banner" id="launcher-banner" hidden>Kontrol akun belum aktif. Hentikan server Flask lama dan buka melalui <code>python zeiflow_launcher.py</code>.</div>

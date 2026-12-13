@@ -334,6 +334,23 @@ class RuntimeTests(StoreFixture):
         self.assertTrue(bot.paused)
         self.assertEqual(self.rows()[0]['status'], 'paused')
 
+    def test_notice_registry_is_shared_and_acknowledgement_preserves_config(self):
+        before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        self.engine.call(self.engine.control('start'))
+        self.wait_status('running')
+        bot = FakeBot.instances[0]
+        self.assertIs(bot.workspace_notice_registry, self.engine.notice_registry)
+        self.assertEqual(bot.workspace_account_id, self.key)
+        bot.paused = True
+        bot.throttle_until = float('inf')
+        self.rows()
+        self.assertTrue(self.engine.notice_registry.claim(self.key, 'verification'))
+        self.assertFalse(self.engine.notice_registry.claim(self.key, 'verification'))
+        self.engine.call(self.engine.acknowledge_security(self.key))
+        self.assertTrue(self.engine.notice_registry.claim(self.key, 'verification'))
+        self.assertTrue(bot.paused)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.iterdir()})
+
 
 class WorkspaceApiTests(StoreFixture):
     def test_shutdown_requires_auth_csrf_confirmation_and_blocks_other_writes(self):

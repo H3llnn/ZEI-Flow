@@ -449,7 +449,7 @@
                         successTriggered = true;
                         spawnFlowLines();
 
-                        setTimeout(() => { window.location.href = '/'; }, 1900);
+                        setTimeout(() => { window.location.href = '/' + (/^#akun\/acc_[a-f0-9]{24}$/.test(window.location.hash) ? window.location.hash : ''); }, 1900);
                     } else {
                         btn.textContent = "Authenticate";
                         btn.style.pointerEvents = "auto";

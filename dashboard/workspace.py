@@ -241,7 +241,8 @@ def register_workspace(app, login_required):
                              'server': '', 'hunt': None, 'battle': None, 'duration': None,
                              'last': 'Jalankan launcher zeiflow untuk mengaktifkan kontrol akun.', 'busy': False} for a in doc['accounts']]
             proxies = store()._read(store().root / 'proxies.json', {'proxies': []}).get('proxies', [])
-            return jsonify(accounts=accounts, revision=revision(doc), csrf=session['workspace_csrf'],
+            from utils.problem_notices import account_notices
+            return jsonify(accounts=accounts, notifications=account_notices(accounts, doc['accounts']), revision=revision(doc), csrf=session['workspace_csrf'],
                            managed=engine is not None, host={'mobile': 'TERMUX_VERSION' in os.environ or 'com.termux' in os.environ.get('PREFIX', ''), 'name': platform.node()},
                            proxies=[{'id': p.get('id'), 'label': p.get('label', 'Proxy')} for p in proxies if p.get('enabled', True)])
         except (OSError, ValueError, KeyError, concurrent.futures.TimeoutError) as error:
