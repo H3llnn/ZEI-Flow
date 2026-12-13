@@ -4,6 +4,10 @@
 pengujian. Dashboard menggunakan Tabler 1.8.2 lokal dengan branding ZeiFlow;
 tidak memerlukan CDN atau npm pada runtime.
 
+Status terkini dan batas verifikasi: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Jumlah tes pada bagian-bagian berikut merekam tahap implementasi masing-masing,
+bukan jumlah tes source terkini.
+
 ## Yang tersedia
 
 - Satu launcher membuka dashboard tanpa otomatis menjalankan akun.
@@ -125,9 +129,9 @@ emulasi, bukan hasil perangkat Android.
 
 ## Tetap tahap berikutnya
 
-Akses laptop ke mesin HP lewat Wi-Fi, backup/pemulihan/update GUI penuh,
-login multi-perangkat, pemasangan shortcut terpandu, laporan masalah dan
-penyempurnaan halaman non-Beranda belum termasuk implementasi ini.
+Akses laptop ke mesin HP lewat Wi-Fi, pemasangan shortcut terpandu dan laporan
+masalah masih terbuka. Backup/pemulihan/update GUI, History, Security, proxy dan
+pengaturan sesi login telah ditambahkan; rinciannya ada pada bagian berikutnya.
 Teks backlog pada tab terkait tidak menyatakan fitur tersebut sudah aktif.
 
 ## Kelola akun: hapus dan salin fitur
@@ -157,7 +161,7 @@ yang tercantum. Berkas lain tidak dihapus. Kegagalan penulisan mencoba rollback;
 bila rollback gagal, pesan menyebut ID backup pengaman untuk pemulihan manual.
 Putus listrik/proses crash saat pemulihan belum menyediakan transaksi atomik
 lintas semua file; backup pengaman tetap diperlukan. Akun tidak otomatis
-berjalan setelah pemulihan. Update aplikasi dari web tetap belum tersedia.
+berjalan setelah pemulihan. Update aplikasi dari web dijelaskan pada bagian berikutnya.
 
 Verifikasi: 97 tes Python lokal lulus, termasuk round-trip SQLite/config,
 pelestarian auth, penolakan checksum rusak/path traversal/DB korup, rollback

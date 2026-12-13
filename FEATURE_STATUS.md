@@ -33,6 +33,7 @@ User melaporkan setup, login dashboard, navigasi dan penyimpanan pengaturan
 tampilan berhasil di HP Termux. Wake lock aktif; ketahanan jangka panjang
 saat layar terkunci belum dibuktikan.
 
-Belum ada pengujian runtime akun Discord, quest, inventori, scheduler,
-proxy, maupun solver. Keberadaan modul tidak berarti semuanya teruji.
+Pengguna kemudian melaporkan runtime versi sebelumnya berjalan di Termux dan
+History/statistik bertambah. Agent tidak menguji akun Discord nyata; quest,
+inventori, scheduler, proxy dan solver belum diverifikasi pada perangkat. Keberadaan modul tidak berarti semuanya teruji.
 Uji perangkat dan fitur harus dilaporkan terpisah dari tes lokal sintetis.

@@ -21,25 +21,26 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 
 ## Status saat ini
 
-- Source sudah dipush ke repository private [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow).
-- Overview dan History dashboard login membaca SQLite lokal. Demo standalone tetap menggunakan data sintetis.
-- Dashboard Flask dan grafik asli telah diuji melalui browser dengan konfigurasi/SQLite sintetis terisolasi, termasuk mobile 320 dan 390 px. Pengujian ini tidak menggunakan akun Discord atau database pengguna.
-- Installer Windows diuji dengan setup asli --setup-only pada checkout sementara, termasuk update/backup dan propagasi exit1 saat gagal. Auto-install Python/Git, bootstrap saat dependency belum tersedia dan peluncuran bot belum diverifikasi. Termux belum diuji pada perangkat nyata.
-- Instalasi dependency Windows terisolasi pada Python 3.13.17 sudah lulus: requirements aplikasi ditambah numpy/Pillow/onnxruntime dari setup, `pip check`, 13 import, dan 34 tes proyek. `Werkzeug==2.3.8` dipin agar selaras dengan Flask 2.3.0 dan environment CI. Setup aplikasi penuh tetap belum diverifikasi.
-- Verifikasi yang sama lulus pada Python 3.10.11, memakai interpreter standalone dan venv terpisah di D melalui `uv --no-bin --no-registry`. Python global tidak diganti; installer resmi Python `.exe` tidak dijalankan.
-- Baseline perbaikan dependency `d10daac`: 57 tes Python lulus lokal dan [CI Python3.10/3.13 sukses](https://github.com/H3llnn/ZEI-Flow/actions/runs/48514051706). CI mencakup autentikasi, riwayat/backup, transport DNS/TLS, notifikasi Termux, exit code setup dan syntax installer shell; bukan pengujian bot atau browser otomatis.
+Dashboard Tabler menyediakan Beranda semua akun, form fitur per akun, History/grafik,
+Security, proxy, backup/pemulihan, update, shutdown dan pengaturan sesi login.
+Repository [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow) kini public.
 
-Daftar pekerjaan selesai, batas verifikasi, dan usulan berikutnya tersedia di [PROJECT_STATUS.md](PROJECT_STATUS.md). Syarat kandidat serta pekerjaan menuju rilis tersedia di [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+Source `d823007` lulus [CI Python 3.10/3.13](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012).
+Tes lokal terakhir: 133 tes Python pada Python 3.13, ditambah pemeriksaan Node.
+Tes menggunakan data/transport sintetis; CI tidak menjalankan akun Discord atau browser.
+Pengguna melaporkan versi sebelumnya berjalan di Termux dan History bertambah;
+pengujian seluruh fitur terbaru pada perangkat masih ditunda.
 
-Kandidat `v0.1.0-rc.1` disiapkan untuk Windows dengan Python/Git manual. Mulai dari [WINDOWS_SETUP.md](WINDOWS_SETUP.md) dan baca [RELEASE_NOTES.md](RELEASE_NOTES.md). Termux dan runtime akun belum terverifikasi; pengujian perangkat nyata ditunda. Belum ada tag atau GitHub Release.
+Status dan pekerjaan tersisa: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Panduan workspace/update: [PHASE1.md](PHASE1.md).
+[Checklist rilis](RELEASE_CHECKLIST.md) membedakan kandidat Windows lama dari source terbaru.
+Belum ada tag atau GitHub Release; kandidat tetap memakai Python/Git manual.
 
 Otomatisasi akun pengguna dapat melanggar aturan Discord dan OwO serta berisiko menyebabkan akun dibatasi. Jangan commit token, API key, data akun pribadi, atau log sensitif.
 
 ## Palet
 
-Aset [Tabler1.8.2 lokal](dashboard/static/vendor/tabler/README.md) sudah dipasang untuk pengembangan desain berikutnya. Aset ini belum dimuat pada dashboard aktif; tampilan saat ini tetap berjalan seperti sebelumnya.
-
-Integrasi Tabler dan perombakan visual ditunda; prioritas pengembangan saat ini adalah penyelesaian sistem.
+Dashboard aktif memakai [Tabler 1.8.2 lokal](dashboard/static/vendor/tabler/README.md), tanpa CDN pada workspace.
 
 Background `#0C0B12`, panel `#19151F`, border `#352A43`, teks `#F7F4FF`, teks sekunder `#B4AEBE`, aksen `#C995FF`, gradasi `#D0A1FF` ke `#A56BEF`.
 
@@ -56,7 +57,7 @@ Folder `work/`, `outputs/`, catatan kerja `PROJECT_CONTEXT.md`, file `.env`, dan
 - Tinjau konfigurasi lokal dan buat kredensial pengguna baru. Setup login sudah diuji pada konfigurasi sementara dengan prompt/terminal asli; auth legacy plaintext harus diganti melalui setup.
 - Tetapkan prosedur rilis; jangan menganggap tes dashboard terisolasi sebagai bukti runtime bot berjalan.
 
-## Status installer
+## Bukti historis installer
 
 Bootstrap kini memeriksa pin `==` dari requirements sebelum melewati paket yang sudah tersedia, memasang ulang versi yang salah, dan memvalidasi pin setelah pemasangan. Instalasi awal rich juga memakai pin14.2.0. Paket tanpa pin tetap mengikuti ketentuan upstream; ini bukan lockfile seluruh dependency transitif. Setelah mengubah dependency, mulai ulang aplikasi agar modul yang telah dimuat memakai instalasi baru.
 
@@ -74,7 +75,7 @@ Pengujian Windows terisolasi memakai `cmd.exe`, Git lokal, Python, SQLite, dan s
 
 Entry point lokal adalah `zeiflow.py`, setup `zeiflow_setup.py`, dan paket internal memakai nama ZeiFlow. Import/path hasil rename diperiksa secara statis; runtime bot dari entry point belum diverifikasi. Dashboard Flask sudah diuji terpisah dengan fixture lokal. Aset gambar historis yang tidak dipakai tidak ikut repository.
 
-Pemeriksaan update upstream dinonaktifkan karena ZeiFlow belum memiliki feed rilis. Identitas versi pengembangan: `0.1.0-rc.1`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
+Pemeriksaan update upstream lama dinonaktifkan. Update workspace memakai repository ZeiFlow melalui dashboard, bukan feed rilis upstream. Identitas versi pengembangan: `0.1.0-rc.1`. Referensi NeuraSelf/Routo pada atribusi, lisensi, dan riwayat sengaja dipertahankan.
 
 ## Autentikasi dashboard lokal
 
@@ -84,7 +85,7 @@ Konfigurasi lama dengan `password` plaintext ditolak oleh login. Jalankan setup 
 
 Verifikasi setup login terisolasi pada Windows Python3.13.17: tujuh skenario lulus, mencakup kredensial baru, setup ulang tanpa perubahan, password pendek, konfirmasi tidak cocok, penggantian auth legacy, input EOF, dan terminal asli dengan password tidak terlihat pada output. Pengujian menggunakan konfigurasi sementara, tanpa token atau koneksi Discord; bukan verifikasi seluruh setup aplikasi.
 
-Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Rotasi secret, akses LAN, dan HTTPS belum diimplementasikan.
+Cookie memakai HttpOnly dan SameSite=Lax; Secure tidak diaktifkan karena dashboard lokal berjalan melalui HTTP. Ganti password dan keluarkan semua sesi tersedia pada Pengaturan. Rotasi secret signing, akses LAN, dan HTTPS belum diimplementasikan.
 
 Koneksi HTTPS keluar dari dashboard memakai resolver DNS normal dan verifikasi sertifikat TLS aktif; override resolver/IP tetap lama serta `verify=False` sudah dilepas. Kegagalan verifikasi tidak dicoba ulang dengan TLS nonaktif. Tes menggunakan transport sintetis, bukan koneksi akun atau pemeriksaan sertifikat layanan nyata. Ini terpisah dari server dashboard lokal yang tetap memakai HTTP loopback.
 
@@ -99,11 +100,11 @@ python -m unittest discover -s tests -v
 
 Notifikasi Termux (notification, vibrate, toast, TTS, media player) memakai daftar argumen `subprocess` dengan `shell=False`. Pesan diperlakukan sebagai data; toast/TTS juga memakai `--` sebelum teks agar pesan berawalan `-` tidak dianggap opsi. Kegagalan atau ketiadaan satu executable tidak menghentikan percobaan notifikasi berikutnya. Tes memeriksa argumen, teks bersintaks shell, pengaturan nonaktif, jalur desktop, dan path bunyi tanpa akun Discord atau perintah Termux nyata. Pengujian perangkat Android tetap diperlukan.
 
-Workflow `Dashboard auth` menjalankan seluruh tes Python di `tests/` pada Python 3.10 dan 3.13 serta pemeriksaan sintaks installer shell. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot atau uji browser. Hasil terbaru tersedia pada [Actions](https://github.com/H3llnn/ZEI-Flow/actions).
+Workflow `Dashboard auth` menjalankan seluruh tes Python di `tests/` pada Python 3.10 dan 3.13, pemeriksaan sintaks installer shell/JavaScript, serta tes Node form dan History. Dependency pengujian terpisah di `tests/requirements.txt`; workflow tidak menjalankan bot atau uji browser. Hasil terbaru tersedia pada [Actions](https://github.com/H3llnn/ZEI-Flow/actions).
 
 ## Preferensi tampilan dashboard
 
-Pada dashboard login, buka **Tampilan** untuk memilih teks **Standar/Besar** dan kartu **Lega/Ringkas**, lalu tekan **Simpan tampilan**. Kepadatan mengatur kartu Overview, kartu statistik, dan timeline History. **Reset ke default** menghapus hanya preferensi dashboard.
+Pada workspace, buka **Pengaturan** lalu bagian **Tampilan** untuk memilih teks **Standar/Besar** dan kartu **Lega/Ringkas**, lalu tekan **Simpan tampilan**. Kepadatan mengatur kartu Overview, kartu statistik, dan timeline History. **Reset ke default** menghapus hanya preferensi dashboard.
 
 Preferensi disimpan pada localStorage dengan key `zeiflow.dashboard.appearance.v1`, berlaku untuk browser/origin yang sama dan digunakan bersama oleh pengguna browser tersebut. Preferensi demo memakai key terpisah. Pengaturan ini tidak dikirim ke backend atau disimpan ke konfigurasi akun. Jika storage ditolak, tampilan berlaku selama sesi; JSON rusak memakai default. Warna gelap–lavender tetap.
 
@@ -154,7 +155,7 @@ Pada instalasi yang sudah ada, `install_zeiflow.bat` dan `install_zeiflow.sh` me
 - Backup ini hanya melindungi riwayat SQLite, bukan token atau konfigurasi akun. File backup lama tidak dihapus otomatis.
 - `git pull` yang dijalankan langsung di luar installer tidak melewati gate backup ini.
 
-Tool backup manual sudah diperiksa dengan SQLite WAL aktif. Instalasi/update penuh pada Windows dan perangkat Termux belum diuji.
+Tool backup manual sudah diperiksa dengan SQLite WAL aktif. Backup workspace melalui web berbeda: mencakup konfigurasi akun/proxy/settings dan SQLite, tanpa auth; lihat PHASE1.md. Update/restart terbaru pada perangkat masih perlu diverifikasi.
 
 ## History lokal
 
@@ -162,7 +163,7 @@ Halaman History pada dashboard login menampilkan timeline sesi dari SQLite melal
 
 `demo/index.html` tetap merupakan demo terpisah dengan data sintetis. Integrasi lokal menangani data kosong, gagal memuat, dan login kedaluwarsa tanpa menampilkan hasil lama sebagai data baru.
 
-## Overview lokal
+## Overview lokal legacy
 
 Overview pada dashboard login menggunakan endpoint analytics SQLite yang sama dengan History. Kartu menampilkan total sesi, commands, hunts, dan battles seluruh waktu. Grafik menampilkan commands per sesi untuk maksimal 20 ID sesi terakhir; daftar menampilkan tiga sesi terbaru. Identitas profil dan uptime contoh sudah dilepas dari halaman ini karena tidak tersedia dalam statistik SQLite.
 
