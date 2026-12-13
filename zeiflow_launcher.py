@@ -111,6 +111,7 @@ def serve(open_browser=True):
         return 1
     engine = None
     server = None
+    restart_requested = threading.Event()
     try:
         # Reject an occupied port before creating any bot/event-loop resources.
         probe = socket.socket()
@@ -131,6 +132,13 @@ def serve(open_browser=True):
         if 'launcher_health' not in app.view_functions:
             app.add_url_rule('/api/launcher/health', 'launcher_health', lambda: {'application': 'ZeiFlow-workspace'})
         server = make_server('127.0.0.1', 8000, app, threaded=True)
+        from dashboard.backups import WorkspaceBackups
+        from dashboard.updater import WorkspaceUpdater
+        def restart_server():
+            restart_requested.set()
+            # Called on the update worker, not the serve_forever thread.
+            server.shutdown()
+        app.config['WORKSPACE_UPDATER'] = WorkspaceUpdater(ROOT, engine, WorkspaceBackups(store.root), restart_server)
         if open_browser:
             threading.Thread(target=open_dashboard, daemon=True).start()
         print('ZeiFlow siap: ' + URL + '\nAkun belum dijalankan. Gunakan tombol Mulai di dashboard.')
@@ -138,6 +146,13 @@ def serve(open_browser=True):
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        if restart_requested.is_set():
+            server.server_close()
+            server = None
+            engine.close()
+            engine = None
+            lock.close()
+            os.execv(sys.executable, [sys.executable, str(ROOT / 'zeiflow_launcher.py'), '--no-browser'])
         return 0
     except (OSError, ValueError):
         print('Launcher gagal membaca konfigurasi atau membuka server. File akun tidak diubah.')

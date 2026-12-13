@@ -80,7 +80,7 @@ async function saveAccount(){const form=byId('account-form');if(!form.reportVali
 async function saveFeatures(){const button=byId('save-features');button.disabled=true;button.textContent='Menyimpan…';try{const invalid=byId('feature-list').querySelector(':invalid');if(invalid){invalid.reportValidity();throw new Error('Periksa kolom yang belum valid.');}const cfg=draft;if(!cfg||Array.isArray(cfg)||typeof cfg!=='object')throw new Error('Konfigurasi harus berupa JSON object.');const data=await api(`/api/workspace/accounts/${featureId}/settings`,{method:'POST',body:JSON.stringify({settings:cfg,revision:settingsRevision})});const saved=await api(`/api/workspace/accounts/${featureId}/settings`);settingsRevision=saved.revision;setDraft(saved.settings);byId('feature-error').textContent='';toast(data.message);await refresh();return true;}catch(error){byId('feature-error').textContent=error instanceof SyntaxError?'JSON belum valid. Perbaiki sebelum menyimpan.':error.message;return false;}finally{button.disabled=false;button.textContent='Simpan fitur';}}
 async function guardedClose(dialog){const unsaved=dialog.id==='account-dialog'?accountDirty:dialog.id==='feature-dialog'&&featureDirty();if(!unsaved){dialog.close('cancel');if(dialog.id==='feature-dialog')draft=null;return true;}const choice=await new Promise(resolve=>{const guard=byId('dirty-dialog');guard.returnValue='stay';for(const [id,value] of [['dirty-save','save'],['dirty-discard','discard'],['dirty-stay','stay']])byId(id).onclick=()=>guard.close(value);guard.addEventListener('close',()=>resolve(guard.returnValue),{once:true});guard.showModal();});if(choice==='stay'||!choice)return false;if(choice==='save'&&!await(dialog.id==='account-dialog'?saveAccount():saveFeatures()))return false;accountDirty=false;if(dialog.id==='feature-dialog')draft=null;if(dialog.open)dialog.close('cancel');return true;}
 async function loadHistory(){try{const data=await api('/api/history/analytics');byId('history-content').innerHTML=(data.sessions||[]).slice().reverse().slice(0,30).map(s=>`<div class="history-row"><strong>Sesi ${escapeHTML(s.id)}</strong><span>${escapeHTML(s.date)} · ${escapeHTML(s.start_time?new Date(s.start_time*1000).toLocaleTimeString('id-ID'):'')}</span><span>${escapeHTML(s.stats?.hunts??0)} Hunt · ${escapeHTML(s.stats?.battles??0)} Battle</span></div>`).join('')||'<p>Belum ada riwayat sesi yang tercatat.</p>';}catch(error){byId('history-content').textContent=error.message;}}
-function navigate(){const view=['beranda','riwayat','backup','pengaturan'].includes(location.hash.slice(1))?location.hash.slice(1):'beranda';document.querySelectorAll('.workspace-view').forEach(section=>section.hidden=section.id!==`view-${view}`);document.querySelectorAll('.sidebar nav a,.bottom-nav a').forEach(link=>{const active=link.hash===`#${view}`;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});byId('page-name').textContent={beranda:'Beranda',riwayat:'Riwayat',backup:'Backup & Update',pengaturan:'Pengaturan'}[view];if(view==='riwayat')loadHistory();if(view==='backup')loadBackups();}
+function navigate(){const view=['beranda','riwayat','backup','pengaturan'].includes(location.hash.slice(1))?location.hash.slice(1):'beranda';document.querySelectorAll('.workspace-view').forEach(section=>section.hidden=section.id!==`view-${view}`);document.querySelectorAll('.sidebar nav a,.bottom-nav a').forEach(link=>{const active=link.hash===`#${view}`;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});byId('page-name').textContent={beranda:'Beranda',riwayat:'Riwayat',backup:'Backup & Update',pengaturan:'Pengaturan'}[view];if(view==='riwayat')loadHistory();if(view==='backup'){loadBackups();loadUpdate();}}
 byId('summary').addEventListener('click',event=>{const b=event.target.closest('[data-filter]');if(b){filter=b.dataset.filter;render();}});
 byId('search').addEventListener('input',render);
 byId('cards').addEventListener('change',event=>{if(event.target.matches('.select-account')){const id=event.target.closest('[data-id]').dataset.id;event.target.checked?selected.add(id):selected.delete(id);render();}});
@@ -115,7 +115,7 @@ byId('delete-account').addEventListener('click',async()=>{
 
 let backupBusy=false;
 async function loadBackups(){
- try{const data=await api('/api/workspace/backups');byId('backup-list').innerHTML=data.backups.map(b=>`<article class="card card-body mb-3"><strong>${escapeHTML(b.id)}</strong>${b.valid?`<p class="form-note">${escapeHTML(new Date(b.created).toLocaleString('id-ID'))} · ${(b.bytes/1024).toFixed(1)} KB · ${b.kind==='before-restore'?'Pengaman sebelum pemulihan':'Manual'}</p><p class="form-note">Isi: ${b.files.map(escapeHTML).join(', ')}</p><p class="form-note">Mengandung kredensial—simpan pribadi.</p><button class="btn" data-restore-backup="${escapeHTML(b.id)}" ${backupBusy?'disabled':''}>Pulihkan</button>`:`<p class="form-error">${escapeHTML(b.message)}</p>`}</article>`).join('')||'<p class="form-note">Belum ada backup workspace. Backup konfigurasi otomatis lama tetap tersedia di folder backups.</p>';}catch(error){byId('backup-status').textContent=error.message;}
+ try{const data=await api('/api/workspace/backups');byId('backup-list').innerHTML=data.backups.map(b=>`<article class="card card-body mb-3"><strong>${escapeHTML(b.id)}</strong>${b.valid?`<p class="form-note">${escapeHTML(new Date(b.created).toLocaleString('id-ID'))} · ${(b.bytes/1024).toFixed(1)} KB · ${b.kind==='before-restore'?'Pengaman sebelum pemulihan':b.kind==='before-update'?'Pengaman sebelum update':'Manual'}</p><p class="form-note">Isi: ${b.files.map(escapeHTML).join(', ')}</p><p class="form-note">Mengandung kredensial—simpan pribadi.</p><button class="btn" data-restore-backup="${escapeHTML(b.id)}" ${backupBusy?'disabled':''}>Pulihkan</button>`:`<p class="form-error">${escapeHTML(b.message)}</p>`}</article>`).join('')||'<p class="form-note">Belum ada backup workspace. Backup konfigurasi otomatis lama tetap tersedia di folder backups.</p>';}catch(error){byId('backup-status').textContent=error.message;}
 }
 async function backupOperation(action,id=null){
  if(backupBusy||offline)return;
@@ -129,4 +129,29 @@ async function backupOperation(action,id=null){
 byId('create-backup').addEventListener('click',()=>backupOperation('create'));
 byId('backup-list').addEventListener('click',event=>{const button=event.target.closest('[data-restore-backup]');if(button)backupOperation('restore',button.dataset.restoreBackup);});
 
+
+
+let updateState=null,updatePolling=false,updateTimer=null;
+async function loadUpdate(){
+ if(updatePolling)return;updatePolling=true;
+ try{const data=await api('/api/workspace/update');updateState=data.state;const active=['checking','updating','restarting'].includes(updateState.status);
+ byId('update-status').textContent=updateState.message+(updateState.current?' Versi: '+updateState.current.slice(0,7):'')+(updateState.target&&updateState.available?' → '+updateState.target.slice(0,7):'')+(updateState.backup?' Backup pengaman: '+updateState.backup:'');
+ byId('update-changes').innerHTML=(updateState.changes||[]).map(text=>`<li>${escapeHTML(text)}</li>`).join('');
+ byId('check-update').disabled=active||updateState.status==='unavailable';byId('install-update').disabled=active||updateState.status!=='ready'||!updateState.available;
+ byId('create-backup').disabled=active||backupBusy;
+ if(active){clearTimeout(updateTimer);updateTimer=setTimeout(loadUpdate,2000);}
+ }catch(error){byId('update-status').textContent='Mesin belum dapat dijangkau. Menunggu dashboard tersambung kembali…';clearTimeout(updateTimer);updateTimer=setTimeout(loadUpdate,3000);}
+ finally{updatePolling=false;}
+}
+async function updateOperation(action){
+ if(action==='install'){
+ if(snapshot?.accounts.some(a=>['running','paused','connecting','stopping'].includes(a.status))){toast('Hentikan semua akun sebelum update.');return;}
+ if(!confirm(`Pasang pembaruan ${updateState?.target?.slice(0,7)}? Backup dibuat dahulu. Dashboard dimulai ulang dan akun tetap berhenti.`))return;
+ }
+ byId('check-update').disabled=true;byId('install-update').disabled=true;
+ try{await api('/api/workspace/update',{method:'POST',body:JSON.stringify({action,target:updateState?.target})});await loadUpdate();}
+ catch(error){byId('update-status').textContent=error.message;byId('check-update').disabled=false;}
+}
+byId('check-update').addEventListener('click',()=>updateOperation('check'));
+byId('install-update').addEventListener('click',()=>updateOperation('install'));
 navigate();refresh();setInterval(refresh,2500);

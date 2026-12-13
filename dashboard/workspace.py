@@ -11,6 +11,12 @@ from dashboard.account_store import AccountStore, ConflictError, account_key, re
 
 
 def register_workspace(app, login_required):
+    @app.before_request
+    def protect_update_operation():
+        updater = app.config.get('WORKSPACE_UPDATER')
+        if updater and updater.busy() and request.method not in ('GET', 'HEAD', 'OPTIONS') and request.path != '/login':
+            return jsonify(error='Pemeriksaan atau update sedang berjalan. Tunggu sampai selesai.'), 409
+
     def store():
         import core.state as state
         current = app.config.get('WORKSPACE_STORE')
@@ -41,6 +47,23 @@ def register_workspace(app, login_required):
         else:
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
+
+    @app.route('/api/workspace/update', methods=['GET', 'POST'])
+    @login_required
+    def workspace_update():
+        updater = app.config.get('WORKSPACE_UPDATER')
+        if updater is None:
+            return jsonify(state={'status': 'unavailable', 'message': 'Buka melalui launcher zeiflow untuk memakai update dashboard.'})
+        try:
+            if request.method == 'POST':
+                protected_write()
+                payload = request.get_json(silent=True)
+                if not isinstance(payload, dict):
+                    raise ValueError('JSON object diperlukan.')
+                updater.start(payload.get('action'), payload.get('target'))
+            return jsonify(state=updater.snapshot())
+        except (OSError, ValueError, PermissionError) as error:
+            return failure(error)
 
     @app.route('/api/workspace/backups', methods=['GET', 'POST'])
     @login_required

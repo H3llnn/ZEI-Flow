@@ -162,3 +162,33 @@ Verifikasi: 97 tes Python lokal lulus, termasuk round-trip SQLite/config,
 pelestarian auth, penolakan checksum rusak/path traversal/DB korup, rollback
 fault injection, penolakan akun aktif, CSRF dan konfirmasi pemulihan. Form dan
 salin fitur JavaScript tetap lulus. UI pada perangkat Termux masih perlu diuji.
+
+## Update aplikasi dari dashboard
+
+Backup & Update menyediakan Periksa pembaruan, ringkasan maksimal 15 commit,
+dan Pasang pembaruan. Pemeriksaan mengambil origin/main; pemasangan hanya
+memakai target commit yang sudah ditinjau. Origin harus persis repository
+ZeiFlow HTTPS dan branch main; source lokal berubah atau file untracked
+membatalkan operasi tanpa reset/hapus. Tidak ada URL/perintah bebas dari web.
+
+Semua akun wajib berhenti sebelum pemasangan. Mesin membuat backup workspace
+berlabel before-update, melakukan merge --ff-only, lalu menjalankan setup-only
+melalui interpreter yang sama. Output Git/setup tidak dikembalikan ke browser.
+Mutasi akun/config diblokir selama pemeriksaan/update. Setelah berhasil,
+launcher menutup server/runtime lalu mengeksekusi ulang dirinya; browser
+mencoba tersambung kembali. Akun tetap berhenti dan login tetap tersedia.
+
+Hasil disimpan di data/workspace-update.json, bukan hanya status browser.
+Update terputus dilaporkan sebagai error pada startup berikutnya; status
+sukses setelah restart memerlukan HEAD sama dengan commit tujuan. Kegagalan
+setup setelah merge tidak otomatis mereset source atau dependency: pesan
+error mempertahankan ID backup dan versi sebelumnya untuk pemulihan manual.
+Backup workspace mencadangkan data, bukan seluruh environment Python/source.
+Restart otomatis yang gagal mungkin memerlukan membuka launcher kembali.
+
+Verifikasi mencakup tes update dengan mock transport/perintah, CSRF,
+pembatasan mutasi, error setup dan backup; Git nyata juga diuji memakai dua
+repository sementara lokal di D, setup subprocess sintetis dan backup nyata.
+Source berubah ke commit tujuan, akun byte-identik, dan restart callback
+dipanggil tanpa autostart. Restart proses os.execv dan tampilan progres pada
+Termux nyata belum diuji; jangan dianggap sebagai bukti perangkat.

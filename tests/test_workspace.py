@@ -282,6 +282,22 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_updater_api_requires_csrf_and_blocks_mutations_when_busy(self):
+        from unittest.mock import Mock
+        data = self.authenticate()
+        updater = Mock()
+        updater.busy.return_value = False
+        updater.snapshot.return_value = {'status': 'idle'}
+        self.client.application.config['WORKSPACE_UPDATER'] = updater
+        response = self.client.post('/api/workspace/update', json={'action':'check'})
+        self.assertEqual(response.status_code, 403)
+        response = self.client.post('/api/workspace/update', json={'action':'check'}, headers={'X-ZeiFlow-CSRF':data['csrf']})
+        self.assertEqual(response.status_code, 200)
+        updater.start.assert_called_once_with('check', None)
+        updater.busy.return_value = True
+        self.assertEqual(self.client.post('/api/workspace/accounts',json=self.account_payload(),headers={'X-ZeiFlow-CSRF':data['csrf']}).status_code,409)
+        self.assertEqual(self.client.get('/api/workspace/update').status_code,200)
+
     def test_backup_api_requires_csrf_and_exact_restore_confirmation(self):
         data = self.authenticate()
         self.assertEqual(self.client.post('/api/workspace/backups', json={'action': 'create'}).status_code, 403)

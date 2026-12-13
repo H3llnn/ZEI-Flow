@@ -147,3 +147,5 @@ Desktop.ini
 # Local launcher ownership marker (OS lock, never versioned).
 /data/workspace.lock
 /data/stats.json
+/data/workspace-update.json
+/data/workspace-update.tmp
