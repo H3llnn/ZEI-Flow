@@ -35,7 +35,7 @@ Keputusan desain: [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Audit struktur upstream: [
 - [ ] Pengujian perangkat terbaru: form, proxy, Security, History, backup/restore, update/restart, shutdown, login dan sesi. Pengguna menunda pengujian perangkat.
 - [ ] Akses dashboard HP dari laptop melalui Wi-Fi secara opt-in; default sekarang hanya 127.0.0.1. Browser laptop dapat menjalankan instalasi Windows tersendiri.
 - [ ] Onboarding dan shortcut terpandu Windows/HP agar instalasi awal lebih praktis.
-- [ ] Laporan masalah dengan pratinjau dan penyamaran informasi sensitif.
+- [x] Laporan masalah lokal dengan pratinjau dan penanda kredensial [DISAMARKAN]; hanya informasi diagnosis yang diizinkan, salin atas tindakan pengguna. Pengujian clipboard perangkat masih tertunda.
 - [ ] Penyempurnaan notifikasi sesuai desain dan salin fitur ke beberapa tujuan sekaligus.
 - [ ] Verifikasi reconnect/retry dan ketahanan saat layar terkunci; keberadaan mekanisme lama bukan bukti seluruh skenario lulus.
 - [ ] Peninjauan kandidat terbaru, pengemasan ulang dan persetujuan sebelum tag/GitHub Release.

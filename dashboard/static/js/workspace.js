@@ -248,3 +248,5 @@ async function dashboardAuthOperation(action){
 byId('dashboard-password-form').addEventListener('submit',event=>{event.preventDefault();dashboardAuthOperation('password');});
 byId('logout-all-devices').addEventListener('click',()=>dashboardAuthOperation('logout_all'));
 navigate();refresh();setInterval(refresh,2500);
+
+ZeiFlowProblemReport.init(document, api, navigator);

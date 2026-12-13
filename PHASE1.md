@@ -345,3 +345,25 @@ CSRF salah/password salah/konfirmasi invalid ditolak; metadata dan file lain
 serta auth lama saat penulisan gagal tetap dipertahankan. Syntax JavaScript
 serta regresi History/form/copy lulus. Tampilan fisik dan pengujian browser
 HP/laptop pengguna belum dilakukan pada fitur ini.
+
+
+## Laporan masalah lokal
+
+Pengaturan menyediakan Buat/perbarui pratinjau dan Salin laporan yang ditampilkan.
+Endpoint GET /api/workspace/report memerlukan login dan memakai Cache-Control:
+no-store. Tidak ada pengiriman otomatis, penulisan config, atau penyimpanan laporan.
+
+Laporan hanya menyertakan waktu UTC, kelompok platform, versi Python/dependency,
+SHA Git tervalidasi bila tersedia, keterbacaan empat JSON config, jumlah akun,
+agregat status runtime dan keberadaan database (bukan pemeriksaan integritas).
+Nama/ID akun, channel, hostname, alamat proxy, URL, konfigurasi dan log mentah
+tidak disertakan. Kredensial diberi penanda [DISAMARKAN]; bukan ekspor config
+mentah yang sekadar diberi regex. Error runtime menjadi status tidak tersedia.
+
+Pratinjau readonly menggunakan nilai teks, bukan HTML. Clipboard baru ditulis
+setelah pengguna menekan Salin; kegagalan clipboard memilih teks untuk salin
+manual. Kegagalan pembuatan laporan menghapus pratinjau lama dan menonaktifkan
+Salin. Gejala dan langkah reproduksi ditambahkan pengguna saat membagikan laporan.
+Tes Python menggunakan kredensial sintetis dan membandingkan byte config;
+tes Node memeriksa urutan pratinjau/salin, kegagalan request dan fallback clipboard.
+Tampilan dan clipboard pada HP/laptop nyata masih perlu diverifikasi.

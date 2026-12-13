@@ -51,6 +51,21 @@ def register_workspace(app, login_required):
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
 
+    @app.route('/api/workspace/report')
+    @login_required
+    def workspace_report():
+        from dashboard.diagnostics import build_report
+        rows = None
+        if runtime():
+            try:
+                rows = runtime().call(runtime().snapshot())
+            except Exception:
+                # Raw transport exceptions may contain credentials or URLs.
+                rows = None
+        response = jsonify(report=build_report(store().root, rows))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
     @app.route('/api/workspace/shutdown', methods=['GET', 'POST'])
     @login_required
     def workspace_shutdown():

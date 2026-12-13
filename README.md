@@ -23,6 +23,8 @@ File `LICENSE` dan pemberitahuan copyright upstream dipertahankan. Header upstre
 
 Dashboard Tabler menyediakan Beranda semua akun, form fitur per akun, History/grafik,
 Security, proxy, backup/pemulihan, update, shutdown dan pengaturan sesi login.
+Pada Pengaturan, Laporan masalah menampilkan pratinjau diagnosis tanpa kredensial
+sebelum disalin; tidak mengirim laporan otomatis.
 Repository [H3llnn/ZEI-Flow](https://github.com/H3llnn/ZEI-Flow) kini public.
 
 Source `d823007` lulus [CI Python 3.10/3.13](https://github.com/H3llnn/ZEI-Flow/actions/runs/49090105012).
