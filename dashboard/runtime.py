@@ -283,6 +283,25 @@ class AccountRuntime:
         self.store.delete_account(key, name, expected_revision)
         self.records.pop(key, None)
 
+    async def proxy_operation(self, action, payload):
+        from dashboard.proxies import ProxyStore
+        service = ProxyStore(self.store)
+        key = payload.get('id')
+        if key and action != 'test':
+            for account in self.store.document()['accounts']:
+                if account.get('proxy_id') == key:
+                    record = self._record(account_key(account))
+                    if record['bot'] is not None or record['status'] in ('connecting', 'stopping'):
+                        raise ValueError('Hentikan akun yang memakai proxy ini sebelum mengubahnya.')
+        if action == 'save':
+            return {'id': service.save(payload), 'message': 'Proxy disimpan. Penugasan akun tetap dipertahankan.'}
+        if action == 'delete':
+            service.delete(key, payload.get('revision'))
+            return {'message': 'Proxy dihapus. Akun tidak diubah.'}
+        if action == 'test':
+            return await service.test(key, payload.get('revision'))
+        raise ValueError('Tindakan proxy tidak valid.')
+
     async def backup_operation(self, service, identifier=None, kind='manual'):
         if any(r['bot'] is not None or (r['task'] is not None and not r['task'].done()) for r in self.records.values()):
             raise ValueError('Hentikan semua akun dahulu. Jeda saja belum cukup untuk backup atau pemulihan.')

@@ -48,6 +48,36 @@ def register_workspace(app, login_required):
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
 
+    @app.route('/api/workspace/proxies', methods=['GET', 'POST'])
+    @login_required
+    def workspace_proxies():
+        from dashboard.proxies import ProxyStore
+        service = ProxyStore(store())
+        try:
+            if request.method == 'GET':
+                return jsonify(service.snapshot())
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or payload.get('action') not in ('save', 'delete', 'test'):
+                raise ValueError('Tindakan proxy tidak valid.')
+            if runtime():
+                result = runtime().call(runtime().proxy_operation(payload['action'], payload), timeout=15)
+            else:
+                import core.state as state
+                if state.bot_instances:
+                    raise ValueError('Hentikan akun pada proses lama dahulu.')
+                if payload['action'] == 'save':
+                    result = {'id': service.save(payload), 'message': 'Proxy disimpan.'}
+                elif payload['action'] == 'delete':
+                    service.delete(payload.get('id'), payload.get('revision'))
+                    result = {'message': 'Proxy dihapus.'}
+                else:
+                    import asyncio
+                    result = asyncio.run(service.test(payload.get('id'), payload.get('revision')))
+            return jsonify(result=result)
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
     @app.route('/api/workspace/security')
     @login_required
     def workspace_security():

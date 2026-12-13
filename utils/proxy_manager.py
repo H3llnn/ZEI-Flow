@@ -24,7 +24,7 @@ import re
 import secrets
 import time
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 
 try:
     import aiohttp
@@ -243,13 +243,16 @@ async def _request_through_proxy(proxy_dict, timeout=5):
         if proxy_type in ("socks4", "socks5"):
             from aiohttp_socks import ProxyConnector
 
+            if proxy_dict.get('username'):
+                credentials = quote(proxy_dict['username'], safe='') + ':' + quote(proxy_dict.get('password') or '', safe='')
+                url = url.replace('://', '://' + credentials + '@', 1)
             connector = ProxyConnector.from_url(url, rdns=True)
             async with aiohttp.ClientSession(connector=connector, timeout=timeout_cfg) as session:
                 async with session.get("https://discord.com/api/v9/gateway") as resp:
-                    return resp.status < 500
+                    return resp.status == 200
         async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
             async with session.get("https://discord.com/api/v9/gateway", proxy=url, proxy_auth=auth) as resp:
-                return resp.status < 500
+                return resp.status == 200
     except Exception:
         return False
 

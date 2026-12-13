@@ -168,6 +168,13 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_editing_proxy_used_by_running_account_is_rejected(self):
+        (self.root / 'proxies.json').write_text('{"proxies":[{"id":"px_test","host":"proxy.test","port":8080,"type":"http","enabled":true}]}',encoding='utf-8')
+        self.store.save_account(self.account_payload(proxy_id='px_test'))
+        self.engine.call(self.engine.control('start',[self.key]))
+        self.wait_status('running')
+        with self.assertRaises(ValueError):self.engine.call(self.engine.proxy_operation('save',{'id':'px_test'}))
+
     def test_security_monitor_is_read_only_and_does_not_expose_secrets(self):
         cfg = self.store.settings(self.key)
         cfg['security'].update(webhook={'url':'private-webhook'},captcha_solver={'service':'private-provider','api_key':'private-provider-key'})
@@ -310,6 +317,15 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_proxy_api_requires_auth_csrf_and_omits_password(self):
+        self.assertEqual(self.client.get('/api/workspace/proxies').status_code,302)
+        self.authenticate()
+        (self.root / 'proxies.json').write_text('{"proxies":[{"id":"px_test","password":"private-proxy-secret"}]}',encoding='utf-8')
+        response=self.client.get('/api/workspace/proxies')
+        self.assertEqual(response.status_code,200)
+        self.assertNotIn('private-proxy-secret',json.dumps(response.json))
+        self.assertEqual(self.client.post('/api/workspace/proxies',json={'action':'save'}).status_code,403)
+
     def test_security_monitor_requires_login_and_keeps_config_unchanged(self):
         self.assertEqual(self.client.get('/api/workspace/security').status_code,302)
         self.authenticate()

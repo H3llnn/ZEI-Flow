@@ -255,3 +255,31 @@ login wajib, data belum tersedia, perbedaan akun, statistik setelah Stop,
 penghilangan kredensial dan pembandingan byte seluruh JSON konfigurasi sebelum/
 sesudah pembacaan. Tampilan langsung serta notifikasi Termux versi ini masih
 perlu diuji pada perangkat; tidak diklaim lulus dari tes sintetis.
+
+## Pengelolaan proxy di Tabler
+
+Pengaturan memuat daftar proxy, penugasan akun, tambah/edit, uji koneksi dan
+hapus. Akun memilih proxy melalui Detail → Ubah akun → Pengaturan lanjutan.
+Penugasan lama tetap dipakai; daftar akun pengguna proxy dibaca dari accounts,
+bukan hanya field assigned_to legacy yang bisa kedaluwarsa.
+
+Password tidak dikembalikan oleh API workspace. Edit kosong mempertahankannya;
+Hapus password tersimpan harus dipilih eksplisit. Perubahan membuat backup
+atomik, mempertahankan metadata root/kolom tambahan, serta menolak revision
+lama. Edit proxy milik akun terhubung ditolak. Proxy yang masih ditugaskan
+tidak bisa dihapus; akun harus dipindah terlebih dahulu agar tidak otomatis
+beralih ke direct. Tidak ada auto-assign atau penghapusan massal baru.
+
+Form mendukung hostname/IPv4 dan HTTP/HTTPS/SOCKS4/SOCKS5. Uji koneksi melakukan
+GET gateway publik Discord melalui proxy tanpa token akun, timeout terbatas.
+Hanya HTTP 200 dianggap berhasil; respons 407/gagal tidak dianggap sehat.
+Kredensial SOCKS di-encode pada URL konektor. Hasil uji tidak menjamin stabilitas,
+keamanan proxy, bebas ban atau keberhasilan seluruh operasi akun. Proxy nyata
+dan perangkat HP belum diuji oleh agent pada tugas ini.
+
+Verifikasi: 119 tes Python lokal lulus pada 3.13, termasuk password kosong,
+hapus password eksplisit, backup/pelestarian metadata, penugasan, active guard,
+CSRF/login, konflik hasil test, encoding SOCKS dan penolakan HTTP407. Sembilan
+tes proxy juga lulus di 3.10. Transport koneksi dimock; tidak memakai layanan
+proxy atau kredensial pengguna. Regresi Node History/form/copy dan syntax JS
+lulus. Tampilan fisik di HP masih perlu diperiksa.
