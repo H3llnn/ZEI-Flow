@@ -3,6 +3,7 @@ import concurrent.futures
 import os
 import platform
 import secrets
+import sqlite3
 
 from flask import jsonify, render_template, request, session
 
@@ -35,9 +36,42 @@ def register_workspace(app, login_required):
             code, message = 404, 'Akun tidak ditemukan.'
         elif isinstance(error, (OSError, concurrent.futures.TimeoutError)):
             code, message = 503, 'Operasi belum selesai atau file tidak dapat diakses. Muat ulang status sebelum mencoba lagi.'
+        elif isinstance(error, RuntimeError):
+            code, message = 503, str(error)
         else:
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
+
+    @app.route('/api/workspace/backups', methods=['GET', 'POST'])
+    @login_required
+    def workspace_backups():
+        from dashboard.backups import WorkspaceBackups
+        service = WorkspaceBackups(store().root)
+        try:
+            if request.method == 'GET':
+                return jsonify(backups=service.list())
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or payload.get('action') not in ('create', 'restore'):
+                raise ValueError('Pilih tindakan backup yang valid.')
+            identifier = None
+            if payload['action'] == 'restore':
+                identifier = payload.get('id')
+                if payload.get('confirmation') != identifier or not identifier:
+                    raise ValueError('Konfirmasi ID backup diperlukan sebelum pemulihan.')
+                service.read(identifier)
+            engine = runtime()
+            if engine:
+                result = engine.call(engine.backup_operation(service, identifier), timeout=120)
+            else:
+                import core.state as state
+                if state.bot_instances:
+                    raise ValueError('Hentikan akun pada proses lama sebelum melanjutkan.')
+                with store().lock:
+                    result = service.restore(identifier) if identifier else service.create()
+            return jsonify(result=result)
+        except (OSError, ValueError, KeyError, PermissionError, RuntimeError, sqlite3.Error, concurrent.futures.TimeoutError) as error:
+            return failure(error)
 
     @app.route('/legacy')
     @login_required

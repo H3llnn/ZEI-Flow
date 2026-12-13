@@ -256,6 +256,15 @@ class AccountRuntime:
         self.store.delete_account(key, name, expected_revision)
         self.records.pop(key, None)
 
+    async def backup_operation(self, service, identifier=None):
+        if any(r['bot'] is not None or (r['task'] is not None and not r['task'].done()) for r in self.records.values()):
+            raise ValueError('Hentikan semua akun dahulu. Jeda saja belum cukup untuk backup atau pemulihan.')
+        with self.store.lock:
+            result = service.restore(identifier) if identifier else service.create()
+            if identifier:
+                self.records.clear()
+            return result
+
     def close(self):
         async def shutdown():
             for record in self.records.values():

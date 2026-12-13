@@ -168,6 +168,13 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_backup_rejected_while_account_connected(self):
+        from dashboard.backups import WorkspaceBackups
+        self.engine.call(self.engine.control('start', [self.key]))
+        self.wait_status('running')
+        with self.assertRaises(ValueError):
+            self.engine.call(self.engine.backup_operation(WorkspaceBackups(self.root)))
+
     def test_delete_running_account_closes_connection_before_removal(self):
         self.engine.call(self.engine.control('start', [self.key]))
         self.wait_status('running')
@@ -275,6 +282,18 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_backup_api_requires_csrf_and_exact_restore_confirmation(self):
+        data = self.authenticate()
+        self.assertEqual(self.client.post('/api/workspace/backups', json={'action': 'create'}).status_code, 403)
+        headers = {'X-ZeiFlow-CSRF': data['csrf']}
+        created = self.client.post('/api/workspace/backups', json={'action': 'create'}, headers=headers)
+        self.assertEqual(created.status_code, 200)
+        key = created.json['result']['id']
+        self.assertNotIn('synthetic-secret', json.dumps(self.client.get('/api/workspace/backups').json))
+        self.assertEqual(self.client.post('/api/workspace/backups', json={'action': 'restore', 'id': key}, headers=headers).status_code, 400)
+        result = self.client.post('/api/workspace/backups', json={'action': 'restore', 'id': key, 'confirmation': key}, headers=headers)
+        self.assertEqual(result.status_code, 200)
+
     def setUp(self):
         super().setUp()
         import core.state as state

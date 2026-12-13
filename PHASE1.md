@@ -140,3 +140,25 @@ Salin fitur memilih akun sumber, menyalin pilihan commands, typing/jeda,
 reaction, boss, level, utilitas dan gambling ke draft akun tujuan. Pengguna
 meninjau lalu menekan Simpan fitur. Keamanan/kredensial layanan, prefix,
 token akun, channel, proxy dan status tidak disalin. Salinan independen.
+
+## Backup & Pemulihan workspace
+
+Halaman Backup & Update kini menyediakan Buat Backup, daftar tanggal/ukuran/
+isi, serta Pulihkan dengan konfirmasi. Semua akun harus berhenti (bukan hanya
+jeda). Backup mencakup accounts.json, proxies.json, settings.json, konfigurasi
+per akun dan snapshot SQLite riwayat jika ada. Login/auth tetap tidak diganti.
+Backup mengandung kredensial; file tetap lokal di backups/workspace dan tidak
+tersedia untuk unduhan tanpa sengaja melalui API.
+
+Checksum dan struktur setiap file diperiksa sebelum pemulihan. ID backup
+bukan path bebas. Sistem membuat backup before-restore, lalu memulihkan file
+yang tercantum. Berkas lain tidak dihapus. Kegagalan penulisan mencoba rollback;
+bila rollback gagal, pesan menyebut ID backup pengaman untuk pemulihan manual.
+Putus listrik/proses crash saat pemulihan belum menyediakan transaksi atomik
+lintas semua file; backup pengaman tetap diperlukan. Akun tidak otomatis
+berjalan setelah pemulihan. Update aplikasi dari web tetap belum tersedia.
+
+Verifikasi: 97 tes Python lokal lulus, termasuk round-trip SQLite/config,
+pelestarian auth, penolakan checksum rusak/path traversal/DB korup, rollback
+fault injection, penolakan akun aktif, CSRF dan konfirmasi pemulihan. Form dan
+salin fitur JavaScript tetap lulus. UI pada perangkat Termux masih perlu diuji.
