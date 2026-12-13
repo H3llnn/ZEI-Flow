@@ -139,6 +139,8 @@ def serve(open_browser=True):
             # Called on the update worker, not the serve_forever thread.
             server.shutdown()
         app.config['WORKSPACE_UPDATER'] = WorkspaceUpdater(ROOT, engine, WorkspaceBackups(store.root), restart_server)
+        from dashboard.shutdown import WorkspaceShutdown
+        app.config['WORKSPACE_SHUTDOWN'] = WorkspaceShutdown(engine, state.save_account_stats, state.ht.end_session, server.shutdown)
         if open_browser:
             threading.Thread(target=open_dashboard, daemon=True).start()
         print('ZeiFlow siap: ' + URL + '\nAkun belum dijalankan. Gunakan tombol Mulai di dashboard.')
@@ -162,11 +164,13 @@ def serve(open_browser=True):
             server.server_close()
         if engine is not None:
             engine.close()
-            state.save_account_stats()
-            try:
-                state.ht.end_session()
-            except Exception:
-                pass
+            shutdown = app.config.get('WORKSPACE_SHUTDOWN')
+            if not shutdown or not shutdown.saved:
+                state.save_account_stats()
+                try:
+                    state.ht.end_session()
+                except Exception:
+                    pass
         lock.close()
 
 

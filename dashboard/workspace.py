@@ -13,6 +13,9 @@ from dashboard.account_store import AccountStore, ConflictError, account_key, re
 def register_workspace(app, login_required):
     @app.before_request
     def protect_update_operation():
+        shutdown = app.config.get('WORKSPACE_SHUTDOWN')
+        if shutdown and shutdown.busy() and request.method not in ('GET', 'HEAD', 'OPTIONS') and request.path != '/api/workspace/shutdown':
+            return jsonify(error='ZeiFlow sedang ditutup. Tunggu sampai proses selesai.'), 409
         updater = app.config.get('WORKSPACE_UPDATER')
         if updater and updater.busy() and request.method not in ('GET', 'HEAD', 'OPTIONS') and request.path != '/login':
             return jsonify(error='Pemeriksaan atau update sedang berjalan. Tunggu sampai selesai.'), 409
@@ -47,6 +50,23 @@ def register_workspace(app, login_required):
         else:
             code, message = 400, str(error) if type(error) is ValueError else 'Konfigurasi tidak valid; file lama tidak diubah.'
         return jsonify(error=message), code
+
+    @app.route('/api/workspace/shutdown', methods=['GET', 'POST'])
+    @login_required
+    def workspace_shutdown():
+        shutdown = app.config.get('WORKSPACE_SHUTDOWN')
+        if shutdown is None:
+            return jsonify(error='Matikan ZeiFlow hanya tersedia melalui launcher.'), 503
+        try:
+            if request.method == 'POST':
+                protected_write()
+                payload = request.get_json(silent=True)
+                if not isinstance(payload, dict) or payload.get('confirmation') != 'MATIKAN':
+                    raise ValueError('Konfirmasi Matikan ZeiFlow diperlukan.')
+                shutdown.start()
+            return jsonify(state=shutdown.snapshot())
+        except (OSError, ValueError, PermissionError) as error:
+            return failure(error)
 
     @app.route('/api/workspace/proxies', methods=['GET', 'POST'])
     @login_required

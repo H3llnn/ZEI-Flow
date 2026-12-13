@@ -6,7 +6,7 @@ import tempfile
 import time
 import types
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from flask import Flask, redirect, session
 from functools import wraps
@@ -168,6 +168,25 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_shutdown_disconnects_all_and_prevents_new_starts(self):
+        self.engine.call(self.engine.control('start',[self.key]))
+        self.wait_status('running')
+        bot=FakeBot.instances[0]
+        self.engine.call(self.engine.stop_all())
+        self.assertTrue(bot.closed)
+        self.assertEqual(self.state.bot_instances,[])
+        with self.assertRaises(ValueError):self.engine.call(self.engine.control('start'))
+
+    def test_failed_connection_close_prevents_shutdown_until_retry_succeeds(self):
+        self.engine.call(self.engine.control('start',[self.key]))
+        self.wait_status('running')
+        bot=FakeBot.instances[0]
+        with patch.object(bot,'close',new=AsyncMock(side_effect=RuntimeError('synthetic close failure'))):
+            with self.assertRaises(RuntimeError):self.engine.call(self.engine.stop_all())
+        self.engine.call(self.engine.stop_all())
+        self.assertTrue(bot.closed)
+        self.assertNotIn('unclosed_bot',self.engine.records[self.key])
+
     def test_editing_proxy_used_by_running_account_is_rejected(self):
         (self.root / 'proxies.json').write_text('{"proxies":[{"id":"px_test","host":"proxy.test","port":8080,"type":"http","enabled":true}]}',encoding='utf-8')
         self.store.save_account(self.account_payload(proxy_id='px_test'))
@@ -317,6 +336,22 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_shutdown_requires_auth_csrf_confirmation_and_blocks_other_writes(self):
+        self.assertEqual(self.client.post('/api/workspace/shutdown').status_code,302)
+        data=self.authenticate()
+        shutdown=Mock()
+        shutdown.busy.return_value=False
+        shutdown.snapshot.return_value={'status':'idle'}
+        self.client.application.config['WORKSPACE_SHUTDOWN']=shutdown
+        self.assertEqual(self.client.post('/api/workspace/shutdown',json={'confirmation':'MATIKAN'}).status_code,403)
+        headers={'X-ZeiFlow-CSRF':data['csrf']}
+        self.assertEqual(self.client.post('/api/workspace/shutdown',json={'confirmation':'wrong'},headers=headers).status_code,400)
+        shutdown.start.assert_not_called()
+        self.assertEqual(self.client.post('/api/workspace/shutdown',json={'confirmation':'MATIKAN'},headers=headers).status_code,200)
+        shutdown.start.assert_called_once()
+        shutdown.busy.return_value=True
+        self.assertEqual(self.client.post('/api/workspace/accounts',json=self.account_payload(),headers=headers).status_code,409)
+
     def test_proxy_api_requires_auth_csrf_and_omits_password(self):
         self.assertEqual(self.client.get('/api/workspace/proxies').status_code,302)
         self.authenticate()

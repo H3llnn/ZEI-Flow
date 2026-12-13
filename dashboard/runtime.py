@@ -12,6 +12,7 @@ class AccountRuntime:
         self.bot_factory = bot_factory
         self.loop = asyncio.new_event_loop()
         self.records = {}
+        self.shutting_down = False
         self.thread = threading.Thread(target=self.loop.run_forever, daemon=True, name='zeiflow-accounts')
         self.thread.start()
 
@@ -167,6 +168,7 @@ class AccountRuntime:
                     await asyncio.wait_for(bot.close(), timeout=10)
                 except Exception:
                     record['reason'] = 'Koneksi sudah dihentikan; pemeriksaan penutupan mengalami kendala.'
+                    record['unclosed_bot'] = bot
                 if bot in state.bot_instances:
                     state.bot_instances.remove(bot)
             if connection is not None:
@@ -175,6 +177,8 @@ class AccountRuntime:
             record['bot'] = None
 
     async def control(self, action, keys=None):
+        if self.shutting_down and action != 'stop':
+            raise ValueError('ZeiFlow sedang ditutup. Akun tidak dapat dimulai lagi.')
         if action not in ('start', 'pause', 'resume', 'stop'):
             raise ValueError('Tindakan tidak dikenal.')
         accounts = self.store.document()['accounts']
@@ -311,15 +315,25 @@ class AccountRuntime:
                 self.records.clear()
             return result
 
+    async def stop_all(self):
+        self.shutting_down = True
+        for record in self.records.values():
+            if record['bot'] is not None:
+                record['bot'].paused = True
+            if record['task'] is not None and not record['task'].done() and record['status'] != 'stopping':
+                record['status'] = 'stopping'
+                record['task'].cancel()
+        await asyncio.gather(*(r['task'] for r in self.records.values() if r['task'] is not None), return_exceptions=True)
+        for record in self.records.values():
+            if record.get('unclosed_bot') is not None:
+                await asyncio.wait_for(record['unclosed_bot'].close(), timeout=10)
+                record.pop('unclosed_bot', None)
+            if record['bot'] is None and record['status'] == 'stopping':
+                record['status'] = 'stopped'
+
     def close(self):
-        async def shutdown():
-            for record in self.records.values():
-                if record['task'] is not None and not record['task'].done() and record['status'] != 'stopping':
-                    record['status'] = 'stopping'
-                    record['task'].cancel()
-            await asyncio.gather(*(r['task'] for r in self.records.values() if r['task'] is not None), return_exceptions=True)
         try:
-            self.call(shutdown(), timeout=20)
+            self.call(self.stop_all(), timeout=20)
         finally:
             self.loop.call_soon_threadsafe(self.loop.stop)
             self.thread.join(timeout=5)

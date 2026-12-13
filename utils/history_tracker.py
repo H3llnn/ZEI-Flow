@@ -21,6 +21,7 @@ import time
 import sqlite3
 from datetime import datetime
 import calendar
+from contextlib import closing
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 
@@ -148,12 +149,10 @@ def start_session(history_data=None):
     return {"id": session_id, "date": date_str, "start_time": time_str, "stats": {"hunts": 0, "battles": 0, "commands": 0, "captchas": 0}}
 
 def end_session(history_data=None):
-    conn = get_db()
-    c = conn.cursor()
-    time_str = datetime.now().strftime("%H:%M:%S")
-    c.execute('UPDATE sessions SET end_time = ? WHERE end_time IS NULL', (time_str,))
-    conn.commit()
-    conn.close()
+    with closing(get_db()) as conn:
+        with conn:
+            time_str = datetime.now().strftime("%H:%M:%S")
+            conn.execute('UPDATE sessions SET end_time = ? WHERE end_time IS NULL', (time_str,))
 
 def _ensure_active_session(c):
     date_str = datetime.now().strftime("%Y-%m-%d")

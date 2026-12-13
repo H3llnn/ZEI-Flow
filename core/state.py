@@ -20,6 +20,7 @@ NeuraSelf-UwU - https://github.com/routo-loop/neura-self
 import time
 import json
 import os
+import tempfile
 import datetime
 from collections import deque
 import utils.history_tracker as ht
@@ -89,6 +90,7 @@ def get_empty_stats():
     }
 
 def save_account_stats():
+    temporary = None
     try:
         serializable_stats = {}
         for uid, st in account_stats.items():
@@ -114,11 +116,20 @@ def save_account_stats():
                 })
             }
         
-        os.makedirs('config', exist_ok=True)
-        with open(STATS_FILE, 'w') as f:
+        os.makedirs(os.path.dirname(STATS_FILE), exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=os.path.dirname(STATS_FILE), prefix='.stats-', suffix='.tmp', delete=False) as f:
+            temporary = f.name
             json.dump(serializable_stats, f, indent=4)
-    except Exception as e:
-        print(f"Error saving stats: {e}")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, STATS_FILE)
+        return True
+    except Exception:
+        print('Error saving stats; previous statistics were preserved.')
+        return False
+    finally:
+        if temporary and os.path.exists(temporary):
+            os.unlink(temporary)
 
 def load_account_stats():
     if os.path.exists(STATS_FILE):

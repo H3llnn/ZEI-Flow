@@ -283,3 +283,30 @@ CSRF/login, konflik hasil test, encoding SOCKS dan penolakan HTTP407. Sembilan
 tes proxy juga lulus di 3.10. Transport koneksi dimock; tidak memakai layanan
 proxy atau kredensial pengguna. Regresi Node History/form/copy dan syntax JS
 lulus. Tampilan fisik di HP masih perlu diperiksa.
+
+## Matikan ZeiFlow dari dashboard
+
+Pengaturan menyediakan Matikan ZeiFlow dengan konfirmasi. Berbeda dari
+Berhenti Semua, tindakan ini menutup aplikasi/server setelah seluruh akun
+berhenti dan statistik serta sesi riwayat berhasil disimpan. API membutuhkan
+login, CSRF dan konfirmasi MATIKAN; hanya tersedia melalui launcher.
+
+Shutdown menolak start/resume baru, menjeda pengiriman, membatalkan/menunggu
+tugas akun dan menutup koneksi. Kegagalan close atau penyimpanan membuat
+server tetap terbuka dengan status error dan pilihan mencoba lagi. Statistik
+ditulis ke tempfile lalu diganti atomik; kegagalan tidak menimpa statistik lama.
+Koneksi SQLite end_session ditutup juga ketika commit gagal. Akun/config tidak
+dihapus atau ditulis ulang oleh tombol ini.
+
+Browser menunggu hasil penyimpanan dan konfirmasi bahwa server tidak lagi
+terjangkau sebelum menampilkan ZeiFlow sudah dimatikan. Putus jaringan tanpa
+hasil penyimpanan tidak dianggap sukses. Buka kembali melalui launcher;
+akun tetap menunggu Mulai. Shutdown tidak berjalan bersamaan dengan update.
+
+Verifikasi: 127 tes Python lokal lulus (3.13), lima tes shutdown/save atomik
+juga lulus di 3.10; syntax dan regresi Node tetap lulus. Pengujian launcher
+nyata pada checkout sementara D melalui HTTP loopback dengan login/database
+sintetis: exit0, stats tersimpan, end_time sesi terisi, jumlah riwayat dan byte
+konfigurasi tetap sama. Tidak ada akun Discord dijalankan. Uji penutupan
+koneksi akun memakai FakeBot. Tampilan layar akhir dan lifecycle akun nyata
+di Termux masih perlu diuji pengguna.

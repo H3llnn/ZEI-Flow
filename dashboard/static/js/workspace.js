@@ -2,13 +2,14 @@
 const byId=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=name=>`<span class="icon ${name}" aria-hidden="true"></span>`;
+let appClosing=false,appStopped=false;
 let snapshot=null,selected=new Set(),filter='all',offline=true,polling=false,writing=false,lastUpdate=null,toastTimer;
 let editId=null,featureId=null,draft=null,originalDraft='',settingsRevision='',accountDirty=false;
 const labels={running:['▶','Berjalan'],paused:['Ⅱ','Dijeda'],stopped:['■','Berhenti'],attention:['!','Perlu perhatian'],connecting:['↻','Menghubungkan…'],stopping:['↻','Menghentikan…'],disabled:['−','Nonaktif']};
 const names={hunt:'Hunt',battle:'Battle',daily:'Daily',owo:'OwO',gems:'Gems',huntbot:'Huntbot',shop:'Shop',sell:'Sell',sacrifice:'Sacrifice',open:'Open',quest:'Quest',pray:'Pray',curse:'Curse',cookie:'Cookie',rpp:'RPP',giveaway:'Giveaway',coinflip:'Coinflip',slots:'Slots',blackjack:'Blackjack',boss:'Boss',reactionBot:'Reaction Bot',level_grind:'Level Grind',autochannel:'Pergantian channel',security:'Pemantauan keamanan'};
 const descriptions={hunt:'Menjalankan Hunt.',battle:'Menjalankan Battle.',daily:'Mengambil hadiah harian.',gems:'Memakai gem dari inventori.',huntbot:'Dapat memakai cash untuk Huntbot dan upgrade.',shop:'Membelanjakan cash untuk item.',sell:'Menjual item dari inventori.',sacrifice:'Mengorbankan item dari inventori.',open:'Membuka item dari inventori.',quest:'Menjalankan tugas quest sesuai pengaturan.',giveaway:'Mengikuti giveaway pada channel yang dikonfigurasi.',coinflip:'Mempertaruhkan cash.',slots:'Mempertaruhkan cash.',blackjack:'Mempertaruhkan cash.',security:'Memantau pesan keamanan dan menjeda saat perlu tindakan.'};
 function toast(message){byId('toast').textContent=message;byId('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>byId('toast').hidden=true,5500);}
-async function api(url,options={}){const response=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.method?{'X-ZeiFlow-CSRF':snapshot?.csrf||''}:{}),...options.headers}});if(response.redirected){location.href='/login';throw new Error('Sesi berakhir. Login kembali.');}const type=response.headers.get('content-type')||'';if(!type.includes('application/json'))throw new Error('Respons server tidak valid. Coba muat ulang.');const data=await response.json();if(!response.ok)throw new Error(data.error||'Operasi gagal. Periksa status sebelum mencoba lagi.');return data;}
+async function api(url,options={}){if(appStopped)throw new Error('ZeiFlow sudah dimatikan.');const response=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.method?{'X-ZeiFlow-CSRF':snapshot?.csrf||''}:{}),...options.headers}});if(response.redirected){location.href='/login';throw new Error('Sesi berakhir. Login kembali.');}const type=response.headers.get('content-type')||'';if(!type.includes('application/json'))throw new Error('Respons server tidak valid. Coba muat ulang.');const data=await response.json();if(!response.ok)throw new Error(data.error||'Operasi gagal. Periksa status sebelum mencoba lagi.');return data;}
 function duration(seconds){if(seconds==null)return 'Belum dimulai';const minutes=Math.floor(seconds/60);return minutes>=60?`${Math.floor(minutes/60)} jam ${minutes%60} menit`:`${minutes} menit`;}
 function stateName(a){return !a.enabled&&a.status==='stopped'?'disabled':a.status;}
 function featureDirty(){return draft!==null&&(JSON.stringify(draft)!==originalDraft||!!byId('feature-list').querySelector(':invalid'));}
@@ -50,7 +51,7 @@ function render(){
   byId('launcher-banner').hidden=!snapshot||snapshot.managed;
   byId('last-updated').textContent=lastUpdate?`Pembaruan terakhir ${lastUpdate.toLocaleTimeString('id-ID')}`:'Belum ada pembaruan';
 }
-async function refresh(){if(polling)return;polling=true;try{snapshot=await api('/api/workspace');offline=false;lastUpdate=new Date();byId('connection-banner').hidden=true;byId('host').innerHTML=`${icon('terminal')}<span>Berjalan di <strong>${snapshot.host.mobile?'HP':'laptop'}</strong><small>${escapeHTML(snapshot.host.name)}</small></span>`;}catch(error){offline=true;byId('connection-banner').hidden=false;byId('connection-banner').textContent=`Koneksi dashboard belum tersedia. ${error.message} Status akun saat ini belum diketahui.`;}finally{polling=false;render();}}
+async function refresh(){if(polling||appClosing)return;polling=true;try{snapshot=await api('/api/workspace');offline=false;lastUpdate=new Date();byId('connection-banner').hidden=true;byId('host').innerHTML=`${icon('terminal')}<span>Berjalan di <strong>${snapshot.host.mobile?'HP':'laptop'}</strong><small>${escapeHTML(snapshot.host.name)}</small></span>`;}catch(error){offline=true;byId('connection-banner').hidden=false;byId('connection-banner').textContent=`Koneksi dashboard belum tersedia. ${error.message} Status akun saat ini belum diketahui.`;}finally{polling=false;render();}}
 async function control(action,ids){
   if(offline||writing)return;
   writing=true;render();
@@ -133,7 +134,7 @@ byId('backup-list').addEventListener('click',event=>{const button=event.target.c
 
 let updateState=null,updatePolling=false,updateTimer=null;
 async function loadUpdate(){
- if(updatePolling)return;updatePolling=true;
+ if(updatePolling||appClosing)return;updatePolling=true;
  try{const data=await api('/api/workspace/update');updateState=data.state;const active=['checking','updating','restarting'].includes(updateState.status);
  byId('update-status').textContent=updateState.message+(updateState.current?' Versi: '+updateState.current.slice(0,7):'')+(updateState.target&&updateState.available?' → '+updateState.target.slice(0,7):'')+(updateState.backup?' Backup pengaman: '+updateState.backup:'');
  byId('update-changes').innerHTML=(updateState.changes||[]).map(text=>`<li>${escapeHTML(text)}</li>`).join('');
@@ -169,7 +170,7 @@ async function loadSecurityMonitor(){
 }
 byId('refresh-security').addEventListener('click',loadSecurityMonitor);
 byId('security-monitor-cards').addEventListener('click',event=>{const button=event.target.closest('[data-security-detail]');if(button)openFeatures(button.dataset.securityDetail);});
-setInterval(()=>{if(!byId('view-pengaturan').hidden)loadSecurityMonitor();},5000);
+setInterval(()=>{if(!appClosing&&!byId('view-pengaturan').hidden)loadSecurityMonitor();},5000);
 
 
 let proxySnapshot=null,proxyEditId=null,proxyEditRevision=null,proxyBusy=false,proxyDirty=false;
@@ -199,4 +200,34 @@ byId('add-proxy').addEventListener('click',()=>showProxy());byId('refresh-proxie
 byId('proxy-form').addEventListener('input',()=>proxyDirty=true);byId('proxy-form').addEventListener('submit',event=>{event.preventDefault();proxyOperation('save');});
 byId('proxy-list').addEventListener('click',event=>{const button=event.target.closest('[data-proxy-edit],[data-proxy-test],[data-proxy-delete]');if(!button)return;if(button.dataset.proxyEdit)showProxy(button.dataset.proxyEdit);else if(button.dataset.proxyTest)proxyOperation('test',button.dataset.proxyTest);else proxyOperation('delete',button.dataset.proxyDelete);});
 byId('proxy-dialog').addEventListener('cancel',event=>{event.preventDefault();guardedClose(byId('proxy-dialog'));});
+
+
+async function shutdownApplication(){
+ if(appClosing||appStopped)return;
+ if(!confirm('Matikan ZeiFlow sepenuhnya? Semua akun dihentikan, statistik dan riwayat disimpan, lalu dashboard ditutup. Untuk membuka kembali perlu menjalankan launcher.'))return;
+ const button=byId('shutdown-app');button.disabled=true;appClosing=true;writing=true;render();clearTimeout(updateTimer);
+ let saved=false;
+ try{
+  const started=await api('/api/workspace/shutdown',{method:'POST',body:JSON.stringify({confirmation:'MATIKAN'})});
+  let state=started.state;
+  for(let attempt=0;attempt<180;attempt++){
+   byId('shutdown-status').textContent=state.message;
+   if(state.status==='error')throw new Error(state.message);
+   if(state.status==='closing')saved=true;
+   await new Promise(resolve=>setTimeout(resolve,500));
+   try{state=(await api('/api/workspace/shutdown')).state;}
+   catch(error){
+    if(saved){
+     let reachable=false;
+     try{await fetch('/api/launcher/health',{cache:'no-store'});reachable=true;}catch{}
+     if(!reachable){appStopped=true;byId('shutdown-screen').hidden=false;return;}
+    }
+    throw error;
+   }
+  }
+  throw new Error('Penutupan belum dapat dikonfirmasi. Periksa status mesin; jangan anggap data sudah tersimpan.');
+ }catch(error){byId('shutdown-status').textContent=error.message;toast(error.message);}
+ finally{if(!appStopped){appClosing=false;writing=false;button.disabled=false;await refresh();}}
+}
+byId('shutdown-app').addEventListener('click',shutdownApplication);
 navigate();refresh();setInterval(refresh,2500);
