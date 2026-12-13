@@ -197,3 +197,16 @@ class AccountStore:
             self._merge(current, cfg)
             self._write(self.settings_path(self.find(key)), current)
             return revision(current)
+
+    def delete_account(self, key, name, expected_revision):
+        with self.lock:
+            doc = self.document()
+            if revision(doc) != expected_revision:
+                raise ConflictError('Daftar akun berubah. Muat ulang sebelum menghapus.')
+            account = self.find(key)
+            if name != account.get('name'):
+                raise ValueError('Ketik nama akun persis untuk mengonfirmasi penghapusan.')
+            # Account removal is one atomic write. Settings are retained for recovery,
+            # including legacy files which may be shared by duplicate Discord IDs.
+            doc['accounts'].remove(account)
+            self._write(self.root / 'accounts.json', doc)

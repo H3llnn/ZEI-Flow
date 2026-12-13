@@ -128,3 +128,15 @@ Akses laptop ke mesin HP lewat Wi-Fi, backup/pemulihan/update GUI penuh,
 login multi-perangkat, pemasangan shortcut terpandu, laporan masalah dan
 penyempurnaan halaman non-Beranda belum termasuk implementasi ini.
 Teks backlog pada tab terkait tidak menyatakan fitur tersebut sudah aktif.
+
+## Kelola akun: hapus dan salin fitur
+
+Detail akun menyediakan Hapus akun dengan konfirmasi nama persis. Koneksi
+aktif dihentikan sebelum baris akun dihapus secara atomik, disertai backup.
+Riwayat dan berkas pengaturan lama dipertahankan untuk pemulihan; ini bukan
+penghapusan seluruh jejak kredensial dari backup.
+
+Salin fitur memilih akun sumber, menyalin pilihan commands, typing/jeda,
+reaction, boss, level, utilitas dan gambling ke draft akun tujuan. Pengguna
+meninjau lalu menekan Simpan fitur. Keamanan/kredensial layanan, prefix,
+token akun, channel, proxy dan status tidak disalin. Salinan independen.

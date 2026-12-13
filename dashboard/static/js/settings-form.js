@@ -70,7 +70,13 @@
             render(container,config,onChange);container.querySelectorAll('details').forEach((d,i)=>d.open=opened[i]);onChange();
         };
     }
-    const api={entries,apply,parse,render};
+    function copyFeatures(target,source) {
+        for(const key of ['commands','stealth','reactionBot','boss','level_grind','utilities','gambling']) {
+            if(Object.prototype.hasOwnProperty.call(source,key))target[key]=JSON.parse(JSON.stringify(source[key]));
+        }
+        return target;
+    }
+    const api={entries,apply,parse,render,copyFeatures};
     if(typeof module!=='undefined'&&module.exports)module.exports=api;
     else root.ZeiFlowSettingsForm=api;
 })(typeof window==='undefined'?globalThis:window);

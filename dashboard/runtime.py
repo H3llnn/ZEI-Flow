@@ -243,6 +243,19 @@ class AccountRuntime:
         self.store.save_settings(key, cfg, expected_revision)
         await self.reset_after_edit(key)
 
+    async def delete_account(self, key, name, expected_revision):
+        from dashboard.account_store import revision
+        if revision(self.store.document()) != expected_revision:
+            raise ValueError('Daftar akun berubah. Muat ulang sebelum menghapus.')
+        if self.store.find(key).get('name') != name:
+            raise ValueError('Nama konfirmasi tidak cocok.')
+        await self.control('stop', [key])
+        record = self._record(key)
+        if record['bot'] is not None or (record['task'] and not record['task'].done()):
+            raise ValueError('Akun belum selesai berhenti. Coba lagi setelah status diperbarui.')
+        self.store.delete_account(key, name, expected_revision)
+        self.records.pop(key, None)
+
     def close(self):
         async def shutdown():
             for record in self.records.values():

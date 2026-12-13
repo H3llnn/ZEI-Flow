@@ -44,6 +44,19 @@ class StoreFixture(unittest.TestCase):
         return payload
 
 class AccountStoreTests(StoreFixture):
+    def test_delete_requires_name_revision_and_preserves_other_data(self):
+        original = (self.root / 'accounts.json').read_bytes()
+        cfg = (self.root / 'settings.json').read_bytes()
+        with self.assertRaises(ValueError):
+            self.store.delete_account(self.key, 'wrong', revision(self.store.document()))
+        self.assertEqual((self.root / 'accounts.json').read_bytes(), original)
+        self.store.delete_account(self.key, 'Legacy', revision(self.store.document()))
+        doc = self.store.document()
+        self.assertEqual(doc['accounts'], [self.accounts['accounts'][1]])
+        self.assertEqual(doc['owner_metadata'], self.accounts['owner_metadata'])
+        self.assertEqual((self.root / 'settings.json').read_bytes(), cfg)
+        self.assertEqual(next((self.root.parent / 'backups/config-writes').glob('accounts-*.bak')).read_bytes(), original)
+
     def test_reads_preserve_every_file_byte_for_byte(self):
         before = {p.name: p.read_bytes() for p in self.root.iterdir()}
         self.store.document()
@@ -155,6 +168,15 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_delete_running_account_closes_connection_before_removal(self):
+        self.engine.call(self.engine.control('start', [self.key]))
+        self.wait_status('running')
+        bot = FakeBot.instances[0]
+        self.engine.call(self.engine.delete_account(self.key, 'Legacy', revision(self.store.document())))
+        self.assertTrue(bot.closed)
+        self.assertEqual(len(self.store.document()['accounts']), 1)
+        self.assertNotIn(self.key, self.engine.records)
+
     def setUp(self):
         super().setUp()
         FakeBot.instances = []

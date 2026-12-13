@@ -104,6 +104,22 @@ def register_workspace(app, login_required):
         except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
             return failure(error)
 
+    @app.route('/api/workspace/accounts/<key>', methods=['DELETE'])
+    @login_required
+    def workspace_delete(key):
+        try:
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict):
+                raise ValueError('JSON object diperlukan.')
+            if runtime():
+                runtime().call(runtime().delete_account(key, payload.get('name'), payload.get('revision')), timeout=20)
+            else:
+                store().delete_account(key, payload.get('name'), payload.get('revision'))
+            return jsonify(message='Akun dihapus dari daftar aktif. Riwayat, backup dan berkas fitur lama dipertahankan untuk pemulihan.')
+        except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
     @app.route('/api/workspace/control', methods=['POST'])
     @login_required
     def workspace_control():
