@@ -117,6 +117,17 @@ class HistoryCompatibilityTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), content)
         self.assertEqual(len(list(self.data.iterdir())), 2)
 
+    def test_repeated_analytics_reads_preserve_all_legacy_rows(self):
+        self.seed('data/neura_history.db', 17)
+        module = self.load_tracker()
+        with closing(sqlite3.connect(module.HISTORY_FILE)) as conn:
+            before = list(conn.iterdump())
+        for start, end in [(None, None), ('2026-12-09', '2026-12-09'), ('2027-01-01', None)]:
+            module.get_analytics_data(start, end)
+        with closing(sqlite3.connect(module.HISTORY_FILE)) as conn:
+            self.assertEqual(list(conn.iterdump()), before)
+        self.assertFalse((self.data / 'zeiflow_history.db').exists())
+
 
 if __name__ == "__main__":
     unittest.main()

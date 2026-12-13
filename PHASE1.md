@@ -36,7 +36,8 @@ tidak memerlukan CDN atau npm pada runtime.
   hubungan browser putus. Menutup browser/logout tidak menutup mesin.
 - Preferensi tampilan lama menggunakan key localStorage yang sama;
   kontrol teks/kepadatan tersedia di Pengaturan.
-- Riwayat sesi sederhana dari SQLite serta tautan ke grafik/History legacy.
+- Riwayat dan grafik aktivitas/cash/komposisi menyatu di Tabler, dengan filter
+  tanggal/sesi, pencarian dan daftar berpaginasi dari database SQLite lama.
   Halaman legacy tetap di `/legacy` agar fasilitas lama tidak dihapus.
 
 ## Pelestarian dan rollback
@@ -192,3 +193,36 @@ repository sementara lokal di D, setup subprocess sintetis dan backup nyata.
 Source berubah ke commit tujuan, akun byte-identik, dan restart callback
 dipanggil tanpa autostart. Restart proses os.execv dan tampilan progres pada
 Termux nyata belum diuji; jangan dianggap sebagai bukti perangkat.
+
+## History dan grafik Tabler
+
+Menu Riwayat baru membaca /api/history/analytics yang sama dengan versi lama.
+Tidak ada migrasi, reset, delete atau penggantian database. Pemilihan database
+legacy tetap mengikuti aturan lama; dua database yang konflik tidak digabung.
+
+Tersedia tanggal awal/akhir inklusif, pilihan sesi, pencarian tanggal/nomor/
+status, reset filter, ringkasan seluruh waktu dan ringkasan hasil filter.
+Grafik aktivitas memuat Hunt/Battle/captcha untuk maksimal 30 sesi terbaru;
+komposisi merangkum semua sesi yang cocok. Perintah lain dihitung dari
+commands dikurangi Hunt dan Battle; captcha disajikan terpisah.
+
+Grafik cash menampilkan maksimal 500 catatan terakhir pada rentang tanggal.
+Sumbu X adalah urutan pencatatan (bukan durasi antarcatatan), dan label serta
+catatan menjelaskan hal ini. Cash tidak mengikuti pilihan sesi/pencarian
+karena tabel lama tidak mempunyai session ID. Semua sesi dan catatan cash
+tersedia pada daftar berpaginasi 30 baris; pembatasan grafik tidak menghapus
+data. Waktu sesi ditampilkan mengikuti wall time yang dikodekan endpoint,
+tanpa pergeseran zona waktu browser. Data lama tidak memiliki identitas akun
+per sesi sehingga filter per akun tidak dibuat seolah-olah tersedia.
+
+Grafik memakai SVG lokal dengan label/tooltip dan tabel nilai yang dapat
+dibaca; tidak menambah CDN/dependency. Loading/error/empty state menyembunyikan
+hasil lama, dan respons request lama tidak menimpa filter baru.
+
+Verifikasi: 106 tes Python lulus pada environment 3.13; 7 tes kompatibilitas
+riwayat juga lulus pada 3.10. Tes SQLite sintetis membandingkan dump seluruh
+baris legacy sebelum/sesudah analytics berulang, tanpa membuat database baru.
+Tes Node mencakup filter/query, agregasi, grafik, escaping, controller DOM
+sintetis, pagination, isolasi cash/sesi, empty/error dan respons berbalapan.
+Alat browser timeout saat menyambung; inspeksi visual perangkat belum lulus
+atau diklaim. Fixture preview di work/history-tabler-check memakai data contoh.
