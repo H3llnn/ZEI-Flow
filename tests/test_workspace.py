@@ -353,6 +353,21 @@ class RuntimeTests(StoreFixture):
 
 
 class WorkspaceApiTests(StoreFixture):
+    def test_bulk_feature_copy_requires_login_csrf_preview_and_confirmation(self):
+        self.assertEqual(self.client.post('/api/workspace/features/copy', json={}).status_code, 302)
+        data = self.authenticate()
+        (self.root / 'settings.example.json').write_text(json.dumps(self.config))
+        targets = [account_key(self.accounts['accounts'][1])]
+        payload = {'action': 'preview', 'source': self.key, 'targets': targets}
+        self.assertEqual(self.client.post('/api/workspace/features/copy', json=payload).status_code, 403)
+        headers = {'X-ZeiFlow-CSRF': data['csrf']}
+        preview = self.client.post('/api/workspace/features/copy', json=payload, headers=headers)
+        self.assertEqual(preview.status_code, 200)
+        payload.update(action='apply', plan=preview.json['preview']['plan'])
+        self.assertEqual(self.client.post('/api/workspace/features/copy', json=payload, headers=headers).status_code, 400)
+        payload['confirmation'] = 'SALIN'
+        self.assertEqual(self.client.post('/api/workspace/features/copy', json=payload, headers=headers).status_code, 200)
+
     def test_shutdown_requires_auth_csrf_confirmation_and_blocks_other_writes(self):
         self.assertEqual(self.client.post('/api/workspace/shutdown').status_code,302)
         data=self.authenticate()

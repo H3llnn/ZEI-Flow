@@ -71,8 +71,22 @@
         };
     }
     function copyFeatures(target,source) {
+        const protectedNames=new Set(['channel','channels','channelid','channelids','token','password','proxy','proxyid','security','auth','secret','apikey','webhook','url']);
+        function merge(dst,src){
+            for(const [key,value] of Object.entries(src)){
+                const normalized=key.toLowerCase().replace(/[^a-z0-9]/g,'');
+                if(protectedNames.has(normalized)||/token|password|secret|apikey|webhook|proxy/.test(normalized))continue;
+                if(value&&typeof value==='object'&&!Array.isArray(value)){
+                    if(!dst[key]||typeof dst[key]!=='object'||Array.isArray(dst[key]))dst[key]={};
+                    merge(dst[key],value);
+                }else dst[key]=JSON.parse(JSON.stringify(value));
+            }
+        }
         for(const key of ['commands','stealth','reactionBot','boss','level_grind','utilities','gambling']) {
-            if(Object.prototype.hasOwnProperty.call(source,key))target[key]=JSON.parse(JSON.stringify(source[key]));
+            if(source[key]&&typeof source[key]==='object'&&!Array.isArray(source[key])){
+                if(!target[key]||typeof target[key]!=='object'||Array.isArray(target[key]))target[key]={};
+                merge(target[key],source[key]);
+            }
         }
         return target;
     }

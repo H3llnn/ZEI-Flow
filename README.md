@@ -69,6 +69,13 @@ berulang dibatasi per akun/jenis/kanal; ketukan notifikasi Termux membuka Detail
 setelah login, tanpa menjalankan akun. Windows native tetap memakai backend lama.
 Pengaturan lama dipertahankan; batas perangkat dan pengujian: [NOTIFICATIONS.md](NOTIFICATIONS.md).
 
+## Salin fitur massal
+
+Beranda menyediakan **Salin fitur ke beberapa akun**: pilih sumber dan tujuan,
+buat pratinjau, centang persetujuan lalu konfirmasi. Tujuan harus berhenti;
+token, channel, proxy dan keamanan tetap milik tiap akun. Tidak ada auto-start.
+Cakupan fitur, backup dan batas pemulihan: [FEATURE_COPY.md](FEATURE_COPY.md).
+
 ## Konfigurasi lokal
 
 File `config/accounts.json`, `config/proxies.json`, `config/auth.json`, `config/settings.json`, dan `config/settings_*.json` merupakan konfigurasi lokal dan dikecualikan dari Git. Konfigurasi referensi lain tetap disertakan. Contoh tanpa kredensial tersedia sebagai `*.example.json`. Jangan menggunakan file contoh auth sebagai konfigurasi login siap pakai: username, password, dan secret masih kosong.

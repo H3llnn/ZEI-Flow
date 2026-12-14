@@ -247,6 +247,8 @@ async function dashboardAuthOperation(action){
 }
 byId('dashboard-password-form').addEventListener('submit',event=>{event.preventDefault();dashboardAuthOperation('password');});
 byId('logout-all-devices').addEventListener('click',()=>dashboardAuthOperation('logout_all'));
+const featureCopyPanel=ZeiFlowFeatureCopy.init(document,api,async data=>{toast(`${data.result.changed} akun diperbarui. ${data.message}`);await refresh();},busy=>{writing=busy;render();},key=>names[key]||key);
+byId('bulk-copy-open').addEventListener('click',()=>{if(offline||writing)return;if(dirty()){toast('Simpan atau buang perubahan form sebelum menyalin fitur massal.');return;}if(snapshot.accounts.length<2){toast('Tambahkan minimal dua akun untuk menyalin fitur.');return;}featureCopyPanel.open(snapshot.accounts,selected);});
 const noticePanel=ZeiFlowNotices.init(document,id=>{if(dirty()){toast('Simpan atau buang perubahan yang belum disimpan sebelum membuka Detail akun lain.');return;}byId('feature-dialog').open&&byId('feature-dialog').close();openFeatures(id);},toast,window);
 const networkPanel=ZeiFlowNetwork.init(document,api,window);
 navigate();refresh();setInterval(refresh,2500);

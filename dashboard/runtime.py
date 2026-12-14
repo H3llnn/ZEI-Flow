@@ -283,6 +283,18 @@ class AccountRuntime:
         self.store.save_settings(key, cfg, expected_revision)
         await self.reset_after_edit(key)
 
+    async def copy_features(self, service, payload):
+        if self.shutting_down:
+            raise ValueError('ZeiFlow sedang ditutup atau restart. Tunggu sebelum menyalin fitur.')
+        targets = payload.get('targets')
+        if not isinstance(targets, list) or any(not isinstance(key, str) for key in targets):
+            raise ValueError('Daftar tujuan tidak valid.')
+        for key in targets:
+            record = self._record(key)
+            if record['status'] in ('running', 'paused', 'connecting', 'stopping') or record['bot'] is not None or record.get('unclosed_bot') is not None or (record['task'] is not None and not record['task'].done()):
+                raise ValueError('Hentikan seluruh akun tujuan dahulu. Tidak ada akun yang dilewati atau ditimpa diam-diam.')
+        return service.apply(payload)
+
     async def delete_account(self, key, name, expected_revision):
         from dashboard.account_store import revision
         if revision(self.store.document()) != expected_revision:

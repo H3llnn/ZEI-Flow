@@ -286,6 +286,29 @@ def register_workspace(app, login_required):
         except (OSError, ValueError, KeyError, PermissionError, concurrent.futures.TimeoutError) as error:
             return failure(error)
 
+    @app.route('/api/workspace/features/copy', methods=['POST'])
+    @login_required
+    def workspace_feature_copy():
+        from dashboard.feature_copy import FeatureCopy
+        try:
+            protected_write()
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or payload.get('action') not in ('preview', 'apply'):
+                raise ValueError('Pilih pratinjau atau konfirmasi salin yang valid.')
+            service = FeatureCopy(store())
+            if payload['action'] == 'preview':
+                return jsonify(preview=service.preview(payload.get('source'), payload.get('targets')))
+            if runtime():
+                result = runtime().call(runtime().copy_features(service, payload), timeout=30)
+            else:
+                import core.state as state
+                if state.bot_instances:
+                    raise ValueError('Hentikan akun pada proses lama dahulu.')
+                result = service.apply(payload)
+            return jsonify(result=result, message='Salinan disimpan. Akun tujuan tidak otomatis dijalankan.')
+        except (OSError, ValueError, KeyError, PermissionError, RuntimeError, concurrent.futures.TimeoutError) as error:
+            return failure(error)
+
     @app.route('/api/workspace/accounts/<key>', methods=['DELETE'])
     @login_required
     def workspace_delete(key):

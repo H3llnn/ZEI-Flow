@@ -48,3 +48,5 @@ jobs:
           node tests/test_workspace_network.cjs
           node --check dashboard/static/js/workspace-notices.js
           node tests/test_workspace_notices.cjs
+          node --check dashboard/static/js/feature-copy.js
+          node tests/test_feature_copy.cjs

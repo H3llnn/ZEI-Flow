@@ -429,3 +429,23 @@ Suite Python3.13 sebelum tes webhook tambahan: 160 tes (159 lulus, satu POSIX
 skip). Empat belas tes notifikasi fokus lulus pada Python3.10, termasuk webhook
 mock tambahan. Tes Node notifikasi, jaringan, laporan, form dan History lulus.
 Inspeksi visual/ketukan Termux dan notifikasi Windows nyata belum dilakukan.
+
+
+## 14 Desember 2026 — salin fitur massal
+
+Beranda menyediakan pemilihan sumber/tujuan, preview jumlah perubahan per fitur,
+persetujuan dan konfirmasi terpisah. Endpoint POST /api/workspace/features/copy
+memerlukan login/CSRF. Server membentuk salinan dari konfigurasi tersimpan,
+memverifikasi fingerprint source/global/targets/accounts dan mengabaikan payload
+config dari klien. Tujuan aktif diblokir sebelum batch ditulis.
+
+Hanya leaf fitur template yang dikenali disalin; channel (termasuk giveaway),
+kredensial dan security dilindungi rekursif. File target independen mencegah
+perubahan akun lain yang berbagi UID legacy. Override nonfitur dan pewarisan
+security global tetap dipertahankan, tanpa reset status runtime/security hold.
+Backup batch, atomic per-file write dan rollback I/O tersedia; crash lintas-file
+masih memerlukan pemeriksaan backup. Lihat [FEATURE_COPY.md](FEATURE_COPY.md).
+
+Verifikasi akhir: suite Python3.13 173 tes (172 lulus, satu POSIX dilewati),
+11 tes salin fitur fokus Python3.10 dan seluruh tes Node relevan lulus.
+Pengujian visual/perangkat belum dilakukan.
