@@ -168,6 +168,71 @@ class FakeBot:
 
 
 class RuntimeTests(StoreFixture):
+    def test_initial_connection_pause_is_not_a_security_hold(self):
+        async def connect_without_ready(bot):
+            await bot.finished.wait()
+        with patch.object(FakeBot, 'run_bot', new=connect_without_ready):
+            self.engine.call(self.engine.control('start', [self.key]))
+            time.sleep(.03)
+            row = self.rows()[0]
+            self.assertEqual(row['status'], 'connecting')
+            self.assertFalse(row['security_hold'])
+            self.engine.call(self.engine.control('stop', [self.key]))
+        self.assertTrue(FakeBot.instances[0].closed)
+        self.assertEqual(self.state.bot_instances, [])
+
+    def test_initial_ready_timeout_closes_connection_without_restart_loop(self):
+        async def no_ready(bot):
+            await bot.finished.wait()
+        with patch.object(FakeBot, 'run_bot', new=no_ready), patch('dashboard.runtime.READY_TIMEOUT', .01):
+            self.engine.call(self.engine.control('start', [self.key]))
+            self.wait_status('attention')
+        deadline = time.time() + 2
+        while not FakeBot.instances[0].closed and time.time() < deadline:
+            time.sleep(.01)
+        self.assertTrue(FakeBot.instances[0].closed)
+        self.assertEqual(len(FakeBot.instances), 1)
+        self.assertEqual(self.state.bot_instances, [])
+
+    def test_failed_attempt_can_be_stopped_then_retried_without_editing_config(self):
+        self.store.save_account(self.account_payload(token='invalid-synthetic-secret'))
+        before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        for _ in range(2):
+            self.engine.call(self.engine.control('start', [self.key]))
+            self.wait_status('attention')
+            deadline = time.time() + 2
+            while self.engine.records[self.key]['bot'] is not None and time.time() < deadline:
+                time.sleep(.01)
+            self.assertNotIn('invalid-synthetic-secret', self.rows()[0]['reason'])
+            self.engine.call(self.engine.control('stop', [self.key]))
+            self.assertEqual(self.rows()[0]['status'], 'stopped')
+        self.assertEqual(len(FakeBot.instances), 2)
+        self.assertTrue(all(bot.closed for bot in FakeBot.instances))
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.iterdir()})
+
+    def test_reconnect_ready_check_keeps_manual_pause_hold_and_counter_baselines(self):
+        self.engine.call(self.engine.control('start', [self.key]))
+        self.wait_status('running')
+        bot = FakeBot.instances[0]
+        bot._already_ready = True
+        record = self.engine.records[self.key]
+        deadline = time.time() + 2
+        while record['started'] is None and time.time() < deadline:
+            time.sleep(.01)
+        self.assertIsNotNone(record['started'])
+        record.update(manual_pause=True, baseline_hunt=3, baseline_battle=2)
+        self.state.account_stats['12345'] = {'session_hunt_count': 10, 'session_battle_count': 8}
+        bot.paused = True
+        self.assertTrue(self.engine.call(self.engine._ready_check(self.key, bot)))
+        self.assertTrue(bot.paused)
+        self.assertEqual((record['baseline_hunt'], record['baseline_battle']), (3, 2))
+        self.assertFalse(record['security_hold'])
+        record.update(manual_pause=False, security_hold=True)
+        bot.throttle_until = float('inf')
+        self.engine.call(self.engine._ready_check(self.key, bot))
+        self.assertTrue(bot.paused)
+        self.assertTrue(record['security_hold'])
+
     def test_shutdown_disconnects_all_and_prevents_new_starts(self):
         self.engine.call(self.engine.control('start',[self.key]))
         self.wait_status('running')
@@ -186,6 +251,21 @@ class RuntimeTests(StoreFixture):
         self.engine.call(self.engine.stop_all())
         self.assertTrue(bot.closed)
         self.assertNotIn('unclosed_bot',self.engine.records[self.key])
+
+    def test_failed_close_blocks_manual_restart_until_stop_cleanup_succeeds(self):
+        self.engine.call(self.engine.control('start',[self.key]))
+        self.wait_status('running')
+        bot = FakeBot.instances[0]
+        with patch.object(bot, 'close', new=AsyncMock(side_effect=RuntimeError('synthetic-close-secret'))):
+            with self.assertRaises(ValueError):
+                self.engine.call(self.engine.control('stop', [self.key]))
+            self.assertEqual(self.rows()[0]['status'], 'attention')
+            self.engine.call(self.engine.control('start', [self.key]))
+            self.assertEqual(len(FakeBot.instances), 1)
+            self.assertNotIn('synthetic-close-secret', self.rows()[0]['reason'])
+        self.engine.call(self.engine.control('stop', [self.key]))
+        self.assertEqual(self.rows()[0]['status'], 'stopped')
+        self.assertNotIn('unclosed_bot', self.engine.records[self.key])
 
     def test_editing_proxy_used_by_running_account_is_rejected(self):
         (self.root / 'proxies.json').write_text('{"proxies":[{"id":"px_test","host":"proxy.test","port":8080,"type":"http","enabled":true}]}',encoding='utf-8')
@@ -520,8 +600,21 @@ class LauncherLockTests(unittest.TestCase):
 
 
 class PauseSendGateTests(unittest.TestCase):
+    def test_disconnect_during_typing_does_not_send(self):
+        from modules.zeiflow_human import ZeiFlowHuman
+        bot = self.bot()
+        class Typing:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *args): return False
+        channel = types.SimpleNamespace(send=AsyncMock(), typing=lambda: Typing())
+        async def disconnect(delay):
+            bot.is_ready = False
+        with patch('modules.zeiflow_human.asyncio.sleep', disconnect):
+            self.assertFalse(asyncio.run(ZeiFlowHuman.zeiflow_send(bot, channel, '')))
+        channel.send.assert_not_awaited()
+
     def bot(self, typing=True):
-        return types.SimpleNamespace(paused=False, active=True, log=lambda *args: None,
+        return types.SimpleNamespace(paused=False, active=True, is_ready=True, log=lambda *args: None,
             config={'stealth': {'typing_enabled': typing, 'human_break': {'enabled': False},
                                'speed_custom': {'enabled': True, 'reaction_min': 0, 'reaction_max': 0,
                                                 'key_delay_min': 0, 'key_delay_max': 0,

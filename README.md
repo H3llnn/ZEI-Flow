@@ -76,6 +76,13 @@ buat pratinjau, centang persetujuan lalu konfirmasi. Tujuan harus berhenti;
 token, channel, proxy dan keamanan tetap milik tiap akun. Tidak ada auto-start.
 Cakupan fitur, backup dan batas pemulihan: [FEATURE_COPY.md](FEATURE_COPY.md).
 
+## Reconnect dan batas retry
+
+Koneksi sementara dipulihkan oleh SDK; kesiapan, pause dan baseline statistik
+kini diuji dengan transport sintetis. SDK masih belum memiliki batas jumlah
+reconnect; kebijakan batas retry pada spesifikasi belum ditetapkan. Bukti dan
+prosedur Stop → Mulai: [RECONNECT.md](RECONNECT.md).
+
 ## Konfigurasi lokal
 
 File `config/accounts.json`, `config/proxies.json`, `config/auth.json`, `config/settings.json`, dan `config/settings_*.json` merupakan konfigurasi lokal dan dikecualikan dari Git. Konfigurasi referensi lain tetap disertakan. Contoh tanpa kredensial tersedia sebagai `*.example.json`. Jangan menggunakan file contoh auth sebagai konfigurasi login siap pakai: username, password, dan secret masih kosong.

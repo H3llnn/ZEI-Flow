@@ -5,6 +5,8 @@ import time
 
 from dashboard.account_store import account_key
 
+READY_TIMEOUT = 60.0
+
 
 class AccountRuntime:
     def __init__(self, store, bot_factory=None):
@@ -40,7 +42,7 @@ class AccountRuntime:
             uid = str(bot.user.id) if bot is not None and bot.user else None
             stats = state.account_stats.get(uid, {}) if uid else {}
             if bot is not None and status not in ('stopping', 'attention'):
-                if getattr(bot, 'paused', False) and (not record['manual_pause'] or getattr(bot, 'throttle_until', 0) == float('inf') or stats.get('current_captcha')):
+                if getattr(bot, 'paused', False) and ((record['started'] is not None and not record['manual_pause']) or getattr(bot, 'throttle_until', 0) == float('inf') or stats.get('current_captcha')):
                     status = 'attention'
                     reason = 'Akun dijeda oleh sistem keamanan. Periksa pesan Discord dan tangani verifikasi secara manual.'
                     record.update(security_hold=True, reason=reason)
@@ -85,11 +87,18 @@ class AccountRuntime:
                     record['server_name'] = getattr(getattr(channel, 'guild', None), 'name', '')
         except Exception:
             record.update(status='attention', reason='Channel tidak dapat diakses. Periksa ID dan izin akun.')
+            bot.paused = True
             return False
-        bot.paused = record['manual_pause']
         stats = state.account_stats.get(str(bot.user.id), {})
-        record['baseline_hunt'] = stats.get('session_hunt_count', 0)
-        record['baseline_battle'] = stats.get('session_battle_count', 0)
+        held = (record['security_hold'] or getattr(bot, 'throttle_until', 0) == float('inf') or
+                bool(stats.get('current_captcha')) or
+                (getattr(bot, '_already_ready', False) and bot.paused and not record['manual_pause']))
+        if held:
+            record['security_hold'] = True
+        bot.paused = bool(record['manual_pause'] or held)
+        if record['started'] is None:
+            record['baseline_hunt'] = stats.get('session_hunt_count', 0)
+            record['baseline_battle'] = stats.get('session_battle_count', 0)
         return True
 
     async def security_snapshot(self):
@@ -144,7 +153,7 @@ class AccountRuntime:
             record['bot'] = bot
             state.bot_instances.append(bot)
             connection = asyncio.create_task(bot.run_bot())
-            deadline = self.loop.time() + 60
+            deadline = self.loop.time() + READY_TIMEOUT
             while not getattr(bot, 'is_ready', False):
                 if record['status'] == 'attention':
                     return
@@ -226,14 +235,21 @@ class AccountRuntime:
                 record['bot'].paused = True
                 record.update(status='paused', last='Dijeda oleh pengguna')
                 changed = True
-            elif action == 'stop' and record['status'] != 'stopping' and (record['bot'] is not None or record['status'] == 'connecting'):
+            elif action == 'stop' and record['status'] != 'stopping' and (record['bot'] is not None or record.get('unclosed_bot') is not None or record['status'] == 'connecting' or (status == 'attention' and not record['security_hold'])):
                 # Stop never clears a security hold into a state Mulai Semua can resume.
-                held = status == 'attention'
+                held = record['security_hold']
                 reason = before[key]['reason']
                 record['status'] = 'stopping'
                 if record['task'] is not None:
                     record['task'].cancel()
                     await asyncio.gather(record['task'], return_exceptions=True)
+                if record.get('unclosed_bot') is not None:
+                    try:
+                        await asyncio.wait_for(record['unclosed_bot'].close(), timeout=10)
+                    except Exception:
+                        record.update(status='attention', reason='Koneksi lama belum selesai ditutup. Coba Berhenti lagi sebelum Mulai.')
+                        raise ValueError(record['reason']) from None
+                    record.pop('unclosed_bot', None)
                 record.update(status='attention' if held else 'stopped', reason=reason if held else '',
                               last='Koneksi akun dihentikan', manual_pause=False)
                 changed = True

@@ -183,9 +183,12 @@ class ZeiFlowBot(commands.Bot):
         return random.uniform(5, 15) + offset
 
     async def on_ready(self):
+        if not self.active:
+            return
         if getattr(self, '_already_ready', False):
-            self.is_ready = True
-            _log.info(f"Reconnected as {self.user.name}")
+            await self.on_resumed()
+            if self.is_ready:
+                _log.info(f"Reconnected as {self.user.name}")
             return
 
         ready_check = getattr(self, '_managed_ready_check', None)
@@ -277,7 +280,7 @@ class ZeiFlowBot(commands.Bot):
                     if not self.paused and self.throttle_until != float('inf') and self.active:
                         await asyncio.sleep(0.1)
 
-            if not self.active or self.paused:
+            if not self.active or self.paused or not self.is_ready:
                 return False
 
             stealth_cfg = self.config.get('stealth', {})
@@ -293,7 +296,7 @@ class ZeiFlowBot(commands.Bot):
                     await asyncio.sleep(sleep_dur)
                     rem_wait -= sleep_dur
 
-            if not self.active or self.paused:
+            if not self.active or self.paused or not self.is_ready:
                 return False
 
             c_id = target_channel_id or self.channel_id
@@ -305,7 +308,7 @@ class ZeiFlowBot(commands.Bot):
                     self.log("ERROR", f"Failed to fetch channel {c_id}: {e}")
                     return False
             
-            if not channel or not self.active or self.paused:
+            if not channel or not self.active or self.paused or not self.is_ready:
                 return False
             
             try:
@@ -633,6 +636,18 @@ class ZeiFlowBot(commands.Bot):
 
     async def on_disconnect(self):
         self.is_ready = False
+        self._connection_generation = getattr(self, '_connection_generation', 0) + 1
+
+    async def on_resumed(self):
+        self.is_ready = False
+        if not self.active or not getattr(self, '_already_ready', False):
+            return
+        generation = getattr(self, '_connection_generation', 0)
+        ready_check = getattr(self, '_managed_ready_check', None)
+        if ready_check is not None and not await ready_check(self):
+            return
+        if self.active and generation == getattr(self, '_connection_generation', 0):
+            self.is_ready = True
 
     async def close(self):
         self.active = False

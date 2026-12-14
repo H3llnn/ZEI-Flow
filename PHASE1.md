@@ -449,3 +449,23 @@ masih memerlukan pemeriksaan backup. Lihat [FEATURE_COPY.md](FEATURE_COPY.md).
 Verifikasi akhir: suite Python3.13 173 tes (172 lulus, satu POSIX dilewati),
 11 tes salin fitur fokus Python3.10 dan seluruh tes Node relevan lulus.
 Pengujian visual/perangkat belum dilakukan.
+
+
+## 14 Desember 2026 — verifikasi reconnect/retry
+
+Probe SDK pinned discord.py-self 2.1.0a5097+g20ae80b3 memakai WebSocket sintetis
+membuktikan empat percobaan dengan jeda injeksi 1/2/4, pembatalan saat backoff,
+dan batas atas algoritma backoff aktual 1024 detik. Socket jaringan dilarang.
+Tidak menambah kebijakan jumlah retry: SDK tetap unlimited; spesifikasi belum
+menetapkan jumlah/jeda sehingga pembatasan dan Coba lagi masih terbuka.
+
+Reproduksi source-event menemukan RESUMED tanpa handler, pause connecting
+salah security hold, baseline ter-reset saat readiness ulang, pesan tertunda
+mengirim sesudah disconnect, serta Stop gagal mereset error nonkeamanan.
+Perbaikan menjaga pause/hold/baseline, menolak hasil resume yang usang dan
+mencegah duplikasi koneksi jika penutupan sebelumnya gagal.
+
+Suite Python3.13: 184 tes (183 lulus, satu POSIX skip). Lima tes reconnect event
+dan 45 tes workspace lulus pada Python3.10. Semua tes Node relevan lulus.
+Tidak menjalankan akun Discord; Android layar terkunci/jaringan nyata belum
+diuji. Rincian build, bukti dan batas: [RECONNECT.md](RECONNECT.md).
